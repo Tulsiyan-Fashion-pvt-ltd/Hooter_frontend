@@ -1,0 +1,112 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  font-family: var(--font-family-sans);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  line-height: var(--line-height-tight);
+}
+
+.requiredStar {
+  color: var(--color-danger-solid);
+}
+
+.selectContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.select {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-8) 0 var(--space-3);
+  transition: var(--transition-normal);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+}
+
+.select:focus {
+  border-color: var(--color-primary-600);
+  box-shadow: var(--focus-ring);
+}
+
+.size-sm .select {
+  height: 28px;
+  font-size: var(--font-size-xs);
+  padding: 0 var(--space-6) 0 var(--space-2-5);
+  border-radius: var(--radius-sm);
+}
+
+.size-md .select {
+  height: 36px;
+  font-size: var(--font-size-sm);
+  padding: 0 var(--space-8) 0 var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.chevronIcon {
+  position: absolute;
+  right: var(--space-2-5);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-normal);
+}
+
+.hasError .select {
+  border-color: var(--color-danger-solid) !important;
+  background-color: var(--color-danger-50);
+}
+
+.hasError .select:focus {
+  box-shadow: var(--focus-ring-danger) !important;
+}
+
+.errorText {
+  font-size: var(--font-size-xs);
+  color: var(--color-danger-text);
+  margin-top: 2px;
+}
+
+.helperText {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.disabled .select,
+.select:disabled {
+  background-color: var(--surface-disabled);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}

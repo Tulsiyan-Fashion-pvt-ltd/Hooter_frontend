@@ -1,16 +1,35 @@
+@import './shared/design-system/tokens/tokens.css';
+
+@font-face {
+    font-family: 'Inter';
+    src: url(./assets/fonts/Inter/static/Inter_18pt-SemiBold.ttf);
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
 @font-face {
     font-family: 'inter-semi-bold';
     src: url(./assets/fonts/Inter/static/Inter_18pt-SemiBold.ttf);
     font-style: normal;
     font-weight: 600;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'inter';
     src: url(./assets/fonts/Inter/static/Inter_18pt-Regular.ttf);
     font-style: normal;
+    font-weight: 400;
     font-display: swap;
-    font-weight: 500;
+}
+
+@font-face {
+    font-family: 'Inter';
+    src: url(./assets/fonts/Inter/static/Inter_18pt-Regular.ttf);
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
 }
 
 @font-face {
@@ -21,81 +40,54 @@
     font-weight: 500;
 }
 
-*{
-    margin: 0px;
-    padding: 0px;
+* {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
-    font-family: 'inter';
+    font-family: var(--font-family-sans);
 }
 
-:root{
-    --main-color: #ffff;
-    --second-color: #000000;
-    --second-color-100: #616161;
-    --second-color-50: #dadada;
-    --accent-color: #2563eb;
-    --accent-color-100: #1d4ed4;
-    --accent-color-950: #0a0f1f;
+:root {
+
+    --main-color: var(--surface-card);
+    --second-color: var(--color-neutral-950);
+    --second-color-100: var(--text-muted);
+    --second-color-50: var(--border-input);
+    --accent-color: var(--color-primary-600);
+    --accent-color-100: var(--color-primary-700);
+    --accent-color-950: var(--color-neutral-950);
     --accent-color-1000: #01040b;
-    --main-color-100: #e8edfd;
-    --side-layout-padding: 50px;
-    --top-bottom-layout-padding: 20px;
-    --heading-margin: 24px;
-    --container-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    --container-border: 1px solid #e2e8f0;
-    font-family: 'nunito-sans';
+    --main-color-100: var(--color-primary-50);
+    --side-layout-padding: var(--layout-page-gutter);
+    --top-bottom-layout-padding: var(--layout-page-padding-y);
+    --heading-margin: var(--space-6);
+    --container-shadow: var(--shadow-md);
+    --container-border: 1px solid var(--border-default);
+    font-family: var(--font-family-sans);
 }
 
-body{
-  height: 100svh;
-  width: 100%;
-  background-color: #f9f9f9;
-  box-sizing: border-box;
-  font-weight: 400;
-  color: #222;
+body {
+    height: 100svh;
+    width: 100%;
+    background-color: var(--surface-page);
+    box-sizing: border-box;
+    font-weight: var(--font-weight-regular);
+    color: var(--text-primary);
 }
 
-
-
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --main-color: #ffff;
-    --second-color: #000000;
-    
-    font-family: 'inter';
-  }
-
-}
-
-
-/* ═══════════════════════════════════════════════════════════
-   .tiles — Global Stat Tile Standard
-   Applied to every overview / KPI stat card across all pages
-   (Catalog, Inventory, Orders, Homepage).
-
-   ⚠  This class ONLY defines shared structural appearance:
-      background, border, radius, padding, shadow, and hover.
-      Width / flex / grid layout is left to each page's own
-      module CSS so grid systems are not disrupted.
-
-   Usage:
-      Add  className="tiles"  (or append to an existing
-      className string) on each stat card root <div>.
-═══════════════════════════════════════════════════════════ */
 .tiles {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 18px 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
+    background: var(--surface-card);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 18px var(--space-5);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    transition: var(--transition-normal);
 }
 
 .tiles:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transform: translateY(-1px);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
 }

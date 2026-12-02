@@ -1,124 +1,125 @@
-import { Routes, Route, Navigate, useLocation} from "react-router-dom";
-import { SpinnerContext, toastContext } from "./appContext";
-import { Spinner } from "./components/spinner";
-import useToast from "./hooks/useToast";
-import Toast from "./components/Toast";
-import { useState } from "react";
-import './App.css'
-import Login from "./pages/login";
-import Homepage from "./pages/homepage";
-import Register from "./pages/register";
-import Signup from "./pages/signup";
-import SelectBrand from "./pages/select-brand";
-import { Protect, PreventAuth } from "./modules/auth";
-import Layout from "./layout";
-import "./css/layout/animations.css";
-import Catalog from "./pages/catalog";
-import Orders from "./pages/orders";
-import AddCatalog from "./pages/add-catalog";
-import AddBulkCatalog from "./pages/add-bulk-catalog";
-import Inventory from "./pages/inventory";
-import InwardEntry from "./pages/inward-entry";
-import EditInventory from "./pages/edit-catalog";
-import ProductDetails from "./pages/product-details";
-import Integrations from "./pages/integrations";
-import Shipping from "./pages/shipping";
-import Payments from "./pages/payments";
+import { lazy, Suspense } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import './App.css';
 
+import { Protect, PreventAuth } from "./features/auth";
+import AppShell from "./app/layout/AppShell";
+import AppProviders from "./app/providers/AppProviders";
+import { Spinner } from "./shared/design-system/components/Spinner";
 
+const DashboardPage = lazy(() => import("./features/dashboard"));
+const CatalogPage = lazy(() => import("./features/catalog/pages/CatalogPage"));
+const ProductDetailsPage = lazy(() => import("./features/catalog/pages/ProductDetailsPage"));
+const AddCatalogPage = lazy(() => import("./features/catalog/pages/AddCatalogPage"));
+const AddBulkCatalogPage = lazy(() => import("./features/catalog/pages/AddBulkCatalogPage"));
+const EditCatalogPage = lazy(() => import("./features/catalog/pages/EditCatalogPage"));
+const InventoryPage = lazy(() => import("./features/inventory/InventoryPage"));
+const InwardEntryPage = lazy(() => import("./features/inventory/InwardEntryPage"));
+const IntegrationsPage = lazy(() => import("./features/integrations/IntegrationsPage"));
+const Orders = lazy(() => import("./features/orders"));
+const Shipping = lazy(() => import("./features/shipping"));
+const Payments = lazy(() => import("./features/payments"));
+const LoginPage = lazy(() => import("./features/auth/LoginPage"));
+const SignupPage = lazy(() => import("./features/auth/SignupPage"));
+const RegisterBrandPage = lazy(() => import("./features/brand/RegisterBrandPage"));
+const SelectBrandPage = lazy(() => import("./features/brand/SelectBrandPage"));
+const DesignSystemShowcase = import.meta.env.DEV
+  ? lazy(() => import("./shared/design-system/showcase/DesignSystemShowcase"))
+  : null;
 
 function App() {
   const location = useLocation();
-  const [showSpinner, setShowSpinner] = useState(false);
-  const [toast, showToast] = useToast();
-  
 
-  
-  // Removing the leading / prefix from the path
   const pathArray = location.pathname.split('/');
-  const suffix = pathArray[pathArray.length - 1]
+  const suffix = pathArray[pathArray.length - 1];
 
-  if (suffix.trim() === "" && suffix.length > 1){   //apply logic except for the root home page? root homepage needs '/'
-    return <Navigate to={location.pathname.replace(/\/$/, "")} /> // removing the "/" suffix from the path
+  if (suffix.trim() === "" && suffix.length > 1) {
+    return <Navigate to={location.pathname.replace(/\/$/, "")} />;
   }
 
-  
   return (
-    <SpinnerContext.Provider value={setShowSpinner}>
-      <toastContext.Provider value={showToast}>
-      {showSpinner && <Spinner/>}
-      
-      {/* -- TOAST ---------------------------------------------------------- */}
-      <Toast toast={toast} />
-      <Routes>
-        <Route
-          element={
-            <Protect>
-              <Layout />
-            </Protect>
-          }
-        >
-          <Route path="/" element={<Homepage />} />
+    <AppProviders>
+      <Suspense fallback={<Spinner />}>
+        <Routes>
+          <Route
+            element={
+              <Protect>
+                <AppShell />
+              </Protect>
+            }
+          >
+            <Route path="/" element={<DashboardPage />} />
 
-          <Route path="/catalog" element={<Catalog />} />
-          <Route path="/catalog/product" element={<ProductDetails />} />
-          <Route path="/catalog/add-catalog" element={<AddCatalog />} />
-          <Route path="/catalog/add-bulk-catalog" element={<AddBulkCatalog />} />
-          <Route path="/catalog/edit" element={<EditInventory />} />
+            <Route path="/catalog" element={<CatalogPage />} />
+            <Route path="/catalog/product" element={<ProductDetailsPage />} />
+            <Route path="/catalog/add-catalog" element={<AddCatalogPage />} />
+            <Route path="/catalog/add-bulk-catalog" element={<AddBulkCatalogPage />} />
+            <Route path="/catalog/edit" element={<EditCatalogPage />} />
 
-          {/* Redirect /inventory to default tab /inventory/stock */}
-          <Route path="/inventory" element={<Navigate to="/inventory/stock" replace />} />
-          <Route path="/inventory/stock" element={<Inventory tab={"inventory"} />} />
-          <Route path="/inventory/inward" element={<Inventory tab={"inward"} />} />
-          <Route path="/inventory/grn" element={<Inventory tab={"grn"} />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/orders/active-orders" element={<Orders />} />
-          <Route path="/orders/all-orders" element={<Orders />} />
-          <Route path="/shipping" element={<Shipping />} />
-          <Route path="/shipping/all-shipments" element={<Shipping />} />
-          <Route path="/payments" element={<Payments />} />
-          <Route path="/payments/transactions" element={<Payments />} />
-          <Route path="/integrations" element={<Integrations />} />
-          <Route path="/settings/integrations" element={<Integrations />} />
-          <Route path="/platforms/flipkart/auth/callback" element={<Integrations />} />
-        </Route>
-        
-        {/* To enter the inwards this is why it is seperate from the layout */}
-        <Route path="/inventory/inward/entry" element={
-          <Protect>
-            <InwardEntry />
-          </Protect> }
-        />
-        <Route path="/brand/register" element={
-            <Protect>
-              <Register />
-            </Protect>
-          }
-        />
-        <Route path="/select-brand" element={
-            <Protect>
-              <SelectBrand />
-            </Protect>
-          }
-        />
-        <Route path="/login" element={
-            <PreventAuth>
-              <Login />
-            </PreventAuth>
-          }
-        />
-        <Route path="/signup" element={
-            <PreventAuth>
-              <Signup />
-            </PreventAuth>
-          }
-        />
-        <Route path="/*" element={<>404</>} />
-      </Routes>
-      </toastContext.Provider>
-    </SpinnerContext.Provider>
+            <Route path="/inventory" element={<Navigate to="/inventory/stock" replace />} />
+            <Route path="/inventory/stock" element={<InventoryPage tab={"inventory"} />} />
+            <Route path="/inventory/inward" element={<InventoryPage tab={"inward"} />} />
+            <Route path="/inventory/grn" element={<InventoryPage tab={"grn"} />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/active-orders" element={<Orders />} />
+            <Route path="/orders/all-orders" element={<Orders />} />
+            <Route path="/shipping" element={<Shipping />} />
+            <Route path="/shipping/all-shipments" element={<Shipping />} />
+            <Route path="/payments" element={<Payments />} />
+            <Route path="/payments/transactions" element={<Payments />} />
+            <Route path="/integrations" element={<IntegrationsPage />} />
+            <Route path="/settings/integrations" element={<IntegrationsPage />} />
+            <Route path="/platforms/flipkart/auth/callback" element={<IntegrationsPage />} />
+          </Route>
+          
+          <Route
+            path="/inventory/inward/entry"
+            element={
+              <Protect>
+                <InwardEntryPage />
+              </Protect>
+            }
+          />
+          <Route
+            path="/brand/register"
+            element={
+              <Protect>
+                <RegisterBrandPage />
+              </Protect>
+            }
+          />
+          <Route
+            path="/select-brand"
+            element={
+              <Protect>
+                <SelectBrandPage />
+              </Protect>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <PreventAuth>
+                <LoginPage />
+              </PreventAuth>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <PreventAuth>
+                <SignupPage />
+              </PreventAuth>
+            }
+          />
+          {import.meta.env.DEV && DesignSystemShowcase && (
+            <Route path="/dev/design-system" element={<DesignSystemShowcase />} />
+          )}
+          <Route path="/*" element={<>404</>} />
+        </Routes>
+      </Suspense>
+    </AppProviders>
   );
 }
 
 export default App;
-

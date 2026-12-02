@@ -1,0 +1,319 @@
+.isolatedSidebar {
+  --layout-side-padding: 20px;
+  height: 100%;
+  background-color: #081021;
+  width: 240px;
+  border-radius: 0 8px 8px 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  display: flex;
+  flex-flow: column nowrap;
+  padding: 20px 0;
+  position: relative;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  transition: width 0.2s ease;
+  user-select: none;
+}
+
+.collapseToggle {
+  position: absolute;
+  top: 62px;
+  right: -10px;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  padding: 0;
+  opacity: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  background-image: url('../../assets/icons/sidebar/chevron-left.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px;
+  width: 22px;
+  height: 22px;
+  z-index: 30;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.collapseToggle:hover {
+  background-color: #f8fafc;
+  transform: scale(1.08);
+}
+
+.collapsed {
+  width: 76px;
+}
+
+.collapsed .collapseToggle {
+  background-image: url('../../assets/icons/sidebar/chevron-right.svg');
+}
+
+.isolatedSidebar p,
+.isolatedSidebar a,
+.isolatedSidebar .sidebarItem {
+  color: #ffffff;
+}
+
+.brandProfileEditContainer {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.84);
+  border-radius: 100%;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.brandProfileEditContainer:hover {
+  opacity: 1;
+}
+
+.sidebarItem:hover {
+  background-color: #101c33;
+}
+
+.noUnderline {
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.sidebarFooter {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.sidebarMenu {
+  display: flex;
+  flex-flow: column nowrap;
+  width: 100%;
+  height: 100%;
+}
+
+.sidebarMenu hr {
+  margin: 0 var(--layout-side-padding);
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebarHeader {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  padding-left: var(--layout-side-padding);
+  margin-bottom: 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.icon {
+  width: 38px;
+  height: 38px;
+  border: none;
+  background-color: #1e293b;
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.sidebarTitle {
+  color: #ffffff;
+  font-family: var(--font-family-brand, 'Inter', sans-serif);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 100%;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.navigation {
+  display: flex;
+  flex-flow: column nowrap;
+  height: 100%;
+  padding: 1.5vh 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.navigation::-webkit-scrollbar {
+  display: none;
+}
+
+.navigation a span,
+.navigation .sidebarItem span {
+  font-family: var(--font-family-brand, 'Inter', sans-serif);
+  font-weight: 500;
+  font-size: 14.5px;
+  letter-spacing: 0;
+}
+
+.navigation a,
+.navigation .sidebarItem {
+  line-height: 3rem;
+  height: fit-content;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.navMenu {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding-left: calc(var(--layout-side-padding) - 5px);
+  width: 100%;
+  gap: 12px;
+  height: 48px;
+}
+
+.subMenu {
+  display: flex;
+  flex-flow: column nowrap;
+  padding-left: 40px;
+}
+
+.subMenuItem {
+  position: relative;
+  opacity: 0.6;
+  margin-bottom: 20px;
+  padding-left: 20px;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 13.5px;
+}
+
+.subMenuItem:hover {
+  opacity: 1;
+}
+
+.subIndicator {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 0;
+  background-color: var(--color-primary-600, #2563eb);
+  opacity: 0;
+  border-radius: 0 2px 2px 0;
+  transition: opacity 0.3s ease, height 0.3s ease;
+}
+
+.subIndicatorActive {
+  opacity: 1;
+  height: 16px;
+}
+
+.flyoutMenu {
+  position: fixed;
+  background-color: #101c33;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  z-index: 1000;
+  display: flex;
+  flex-flow: column nowrap;
+}
+
+.flyoutTitle {
+  color: #ffffff;
+  opacity: 0.5;
+  font-size: 13px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.indicator {
+  height: 25px;
+  width: 4px;
+  background-color: var(--color-primary-600, #2563eb);
+  opacity: 0;
+  left: 0;
+  border-radius: 0 2px 2px 0;
+  transition: opacity 0.25s ease, height 0.25s ease;
+}
+
+.sidebarLabel {
+  color: #94a3b8;
+  transition: color 0.15s ease;
+}
+
+.activeText {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+[data-item="Home"] .itemIcons { background-image: url("../../assets/icons/sidebar/home.svg"); }
+[data-item="Catalog"] .itemIcons { background-image: url("../../assets/icons/sidebar/catalog.svg"); }
+[data-item="Inventory"] .itemIcons { background-image: url("../../assets/icons/sidebar/inventory.svg"); }
+[data-item="Order"] .itemIcons { background-image: url("../../assets/icons/sidebar/orders.svg"); }
+[data-item="Shipping"] .itemIcons { background-image: url("../../assets/icons/sidebar/shipping.svg"); }
+[data-item="Payments"] .itemIcons { background-image: url("../../assets/icons/sidebar/cl_payment.svg"); }
+[data-item="Stats"] .itemIcons { background-image: url("../../assets/icons/sidebar/stats.svg"); }
+[data-item="Integrations"] .itemIcons { background-image: url("../../assets/icons/sidebar/integration.svg"); }
+
+[data-item="Home"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/home-active.svg"); }
+[data-item="Catalog"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/catalog-active.svg"); }
+[data-item="Inventory"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/inventory-active.svg"); }
+[data-item="Order"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/orders-active.svg"); }
+[data-item="Shipping"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/shipping-active.svg"); }
+[data-item="Payments"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/payment-active.svg"); }
+[data-item="Stats"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/stats-active.svg"); }
+[data-item="Integrations"] .acitveItemIcons { background-image: url("../../assets/icons/sidebar/integration-active.svg"); }
+
+.itemIcons {
+  width: 22px;
+  height: 22px;
+  display: block;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+
+.sidebarItem:hover .itemIcons {
+  opacity: 1;
+}
+
+.acitveItemIcons {
+  opacity: 1;
+}
+
+.activeIndicator {
+  background-color: var(--color-primary-600, #2563eb);
+  height: 36px;
+  opacity: 1;
+}
+
+.inactiveIndicator {
+  background-color: transparent;
+  opacity: 0;
+  height: 0;
+}
+
+.sidebarFooterContainer {
+  min-height: 16px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin: 1rem var(--layout-side-padding) 0;
+  font-size: 11px;
+}

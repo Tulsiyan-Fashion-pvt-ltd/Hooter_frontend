@@ -1,24 +1,25 @@
-# Hooter — Brand Management Frontend
+# Hooter — Brand & Marketplace Operations Frontend
 
-A React-based dashboard for brand registration, catalog management, inventory tracking, and order management. Built with Vite and backed by the Hooter REST API.
+A React 19 single-page application for multi-channel brand onboarding, catalog management, warehouse inventory/inward/GRN workflows, order tracking, shipping, payments, and marketplace integrations.
 
 ---
 
 ## Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Framework | React 19 |
-| Build Tool | Vite 7 |
-| State Management | Redux Toolkit + React-Redux |
-| Routing | React Router v7 |
-| Charts | Recharts |
-| Styling | CSS Modules |
-| Auth | Session cookies (HTTP-only) |
+| :--- | :--- |
+| Framework | React 19 (`react` `^19.2.0`) |
+| Build Tool | Vite 7 (`vite` `^7.2.4`) |
+| State Management | Redux Toolkit (`@reduxjs/toolkit` `^2.12.0`) + React-Redux |
+| Routing | React Router v7 (`react-router-dom` `^7.12.0`, lazy route chunks) |
+| Charts | Recharts (`^3.7.0`, split into `vendor-charts` chunk) |
+| Styling | CSS Modules + CSS custom property tokens |
+| Testing | Node built-in test runner (`node --test tests/*.test.js`) |
+| Auth & Security | HTTP-only session cookies + automatic CSRF refresh/retry |
 
 ---
 
-## Getting Started
+## Quick Start
 
 ### 1. Install dependencies
 
@@ -28,130 +29,61 @@ npm install
 
 ### 2. Configure environment
 
-Create a `.env` file in the project root:
+Create or update `.env` in the repository root:
 
 ```env
 VITE_BASEAPI=https://your-api-url.com
 ```
 
-> Ask the team for the correct API base URL for staging or production.
-
-### 3. Run the dev server
+### 3. Available scripts
 
 ```bash
-npm run dev
+npm run dev      # Start Vite development server
+npm run build    # Build production bundle into dist/
+npm run preview  # Preview dist/ locally
+npm run lint     # Run ESLint across the repository
+npm test         # Run unit tests (node --test tests/*.test.js)
 ```
 
-### Other scripts
-
-```bash
-npm run build    # Production build
-npm run preview  # Preview production build locally
-npm run lint     # Run ESLint
-```
+> **Development Design System Showcase:** While running `npm run dev`, visit `/dev/design-system` to inspect all 20 shared design-system components and tokens. The showcase route is gated behind `import.meta.env.DEV` and excluded from `dist/`.
 
 ---
 
 ## Project Structure
 
-```
+```text
 src/
-├── pages/              # Route-level page components
-│   ├── login.jsx
-│   ├── signup.jsx
-│   ├── register.jsx         # Brand registration form
-│   ├── select-brand.jsx     # Brand selector (multi-brand accounts)
-│   ├── homepage.jsx
-│   ├── catalog.jsx
-│   ├── product-details.jsx  # Detailed view for a specific product
-│   ├── add-catalog.jsx
-│   ├── add-bulk-catalog.jsx
-│   ├── edit-catalog.jsx
-│   ├── inventory.jsx
-│   ├── inward-entry.jsx
-│   └── orders.jsx
-│
-├── services/           # API call functions (fetch wrappers)
-│   ├── brandService.js
-│   └── catalogService.jsx
-│
-├── store/              # Redux store
-│   ├── store.js
-│   └── slices/
-│       ├── authSlice.js
-│       └── brandSlice.js
-│
-├── modules/            # Shared logic
-│   ├── auth.jsx        # Protect / PreventAuth guards
-│   └── validate.jsx
-│
-├── components/         # Reusable UI components
-│   ├── sidebar.jsx
-│   ├── spinner.jsx
-│   ├── GridTable.jsx
-│   ├── CatalogSelector.jsx
-│   └── ...
-│
-├── css/                # CSS Modules
-├── assets/
-├── App.jsx             # Route definitions
-├── layout.jsx          # Protected layout with brand guard
-└── main.jsx
+├── app/
+│   ├── layout/             # AppShell, Header, Sidebar
+│   └── providers/          # AppProviders, ToastProvider, SpinnerProvider
+├── features/
+│   ├── auth/               # Login, Signup, Protect & PreventAuth route guards
+│   ├── brand/              # Brand registration & multi-brand selection
+│   ├── catalog/            # Product listing, ProductDetails, Add/Bulk/Edit catalog
+│   ├── dashboard/          # Overview KPIs, sales charts, alerts & recent orders
+│   ├── integrations/       # Marketplace OAuth connections & Flipkart callback handler
+│   ├── inventory/          # Stock, Inward, InwardEntryPage & GRN management
+│   ├── orders/             # Orders table, filters, CSV export & slide-over OrderDrawer
+│   ├── payments/           # Settlement summary, transactions table & CSV export
+│   └── shipping/           # Shipments table, courier status & filters
+├── shared/
+│   ├── api/                # apiConfig.js, apiClient.js, apiErrors.js, csrfManager.js
+│   ├── design-system/      # tokens/, 20 reusable components/, statusUtils.js, index.js
+│   └── utils/              # exportCsv.js, validation.js
+├── store/
+│   ├── store.js            # Redux store (auth, brand, csrf slices)
+│   └── slices/             # authSlice.js, brandSlice.js, csrfSlice.js
+├── assets/                 # Fonts and SVG/PNG icons
+├── App.jsx                 # Lazy route definitions & layout/guard composition
+└── main.jsx                # React root bootstrap
+tests/                      # Unit tests for CSRF recovery and design system status mapping
+docs/                       # DEVELOPER_GUIDE.md and DESIGN_SYSTEM_STANDARDS.md
+app.py                      # Optional Quart static server serving dist/
 ```
 
 ---
 
-## Auth & Brand Flow
+## Documentation
 
-### Authentication guard (`Protect`)
-
-All protected routes are wrapped in the `Protect` component (`src/modules/auth.jsx`). On every render it calls `GET /users/session` to verify the session cookie. Unauthenticated users are redirected to `/login`.
-
-### Brand guard (`Layout`)
-
-Every protected page that sits inside the main layout (sidebar + outlet) also goes through a brand connection check on mount:
-
-```
-GET /brand/connect
-  ├── 200 (connected)           → render the page normally
-  ├── 201 + brands: null        → redirect to /brand/register
-  ├── 201 + brands: [...]       → redirect to /select-brand
-  └── 401                       → handled by Protect (redirect to /login)
-```
-
-This means a logged-in user who hasn't registered a brand can never access the dashboard — they are always redirected to `/brand/register` first.
-
----
-
-## Security (CSRF)
-
-The API requires an `X-CSRF-Token` header for state-modifying requests (and some protected GET requests). The token is fetched automatically and stored in the Redux store.
-
-### How to use the CSRF token in API calls
-
-If you are writing a plain JavaScript service file (e.g., inside `src/services/`), you can access the token directly from the Redux store:
-
-```javascript
-import { store } from "../store/store";
-
-const getCSRFToken = () => {
-  const state = store.getState();
-  return state.csrf.csrf;
-};
-
-// Example usage:
-const response = await fetch(`${BASE_URL}/some/endpoint`, {
-  method: "POST",
-  credentials: "include",
-  headers: {
-    "Content-Type": "application/json",
-    "X-CSRF-Token": getCSRFToken(),
-  },
-  body: JSON.stringify(data),
-});
-```
-
----
-
-
-## Reusable components
+- [Developer Guide](file:///d:/Hooter_frontend/docs/DEVELOPER_GUIDE.md) — Architecture, routing/guards, Redux slices, API/CSRF client, feature status, and completed UI/codebase work.
+- [Design System Standards](file:///d:/Hooter_frontend/docs/DESIGN_SYSTEM_STANDARDS.md) — Canonical colors, typography, spacing, shadows, focus rings, and responsive breakpoints.

@@ -1,34 +1,34 @@
-// features/products/productSlice.js
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-const Base_Url = import.meta.env.VITE_BASEAPI;
 
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { csrfManager } from "../../shared/api/csrfManager";
 
 export const fetchCsrf = createAsyncThunk(
   "csrf/fetchCsrf",
   async (_, thunkAPI) => {
     try {
-
-      const res = await fetch(`${Base_Url}/security/csrf`, {
-        credentials: "include"
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) throw new Error("Failed to fetch");
-
-      return data;
+      const token = await csrfManager.refreshToken();
+      return { csrf_token: token };
     } catch (err) {
-      return thunkAPI.rejectWithValue(err.message);
+      return thunkAPI.rejectWithValue(err?.message || "Error while fetching CSRF token");
     }
   }
 );
+
 const csrfSlice = createSlice({
   name: "csrf",
   initialState: {
-    csrf: null
+    csrf: null,
+    loading: false,
+    error: null,
   },
-  reducers: {},
-
+  reducers: {
+    setCsrfToken: (state, action) => {
+      state.csrf = action.payload;
+    },
+    clearCsrfToken: (state) => {
+      state.csrf = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchCsrf.pending, (state) => {
@@ -41,9 +41,11 @@ const csrfSlice = createSlice({
       })
       .addCase(fetchCsrf.rejected, (state, action) => {
         state.loading = false;
-        state.error = "Error while fetching CSRF token";
+        state.error = action.payload || "Error while fetching CSRF token";
       });
-  }
+  },
 });
+
+export const { setCsrfToken, clearCsrfToken } = csrfSlice.actions;
 
 export default csrfSlice.reducer;

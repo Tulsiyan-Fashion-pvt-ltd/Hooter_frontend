@@ -1,0 +1,358 @@
+.pageRoot {
+  min-height: 100%;
+  background-color: transparent;
+  font-family: var(--font-family-sans);
+  color: var(--text-primary);
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pillsRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  flex-wrap: wrap;
+}
+
+.pillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 34px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  border: 1px solid var(--border-default);
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+}
+
+.pillBtn.pillPrimaryActive {
+  background-color: var(--color-primary-600);
+  color: var(--text-inverse);
+  border-color: var(--color-primary-600);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+}
+
+.pillPrimary {
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+
+.pillWarning {
+  background-color: var(--color-warning-100);
+  color: var(--color-warning-text);
+  border-color: var(--color-warning-200);
+}
+
+.pillNeutral {
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+
+.pillCount {
+  font-weight: var(--font-weight-semibold);
+}
+
+.tabsStrip {
+  border-bottom: 1px solid var(--border-default);
+  margin-top: var(--space-1);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.filterBtn {
+  height: 32px;
+  padding: 0 var(--space-2-5);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+}
+
+.filterBtn:hover {
+  border-color: var(--border-input);
+  background-color: var(--surface-hover);
+}
+
+.caret {
+  font-size: 10px;
+  color: var(--text-light);
+  margin-left: 2px;
+}
+
+.channelDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-warning-500);
+}
+
+.courierDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-warning-700);
+}
+
+.paymentIcon {
+  font-size: 11px;
+}
+
+.badgeDark {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  padding: 1px 6px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.viewToggleGroup {
+  display: flex;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.viewBtn {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewBtnActive {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+.tdOrder {
+  min-width: 150px;
+}
+
+.orderId {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+  display: block;
+}
+
+.channelRef {
+  color: var(--text-light);
+  font-size: 11px;
+  display: block;
+  margin-top: 1px;
+}
+
+.tdCustomer {
+  min-width: 170px;
+}
+
+.customerCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.customerAvatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--text-inverse);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.customerInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.customerName {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.customerLoc {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tdChannel {
+  min-width: 150px;
+}
+
+.channelCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.channelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.statusDotSmall {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.channelName {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.courierName {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tdAwb {
+  min-width: 120px;
+}
+
+.awbCode {
+  font-family: var(--font-family-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.tdPayment {
+  min-width: 130px;
+}
+
+.paymentCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.paymentTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.paymentType {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.paymentAmt {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.paymentSub {
+  color: var(--text-light);
+  font-size: var(--font-size-2xs);
+}
+
+.strikeAmt {
+  text-decoration: line-through;
+}
+
+.tdStatus {
+  min-width: 130px;
+}
+
+.tdLocation {
+  min-width: 220px;
+}
+
+.locationCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.locationHub {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.locationScan {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tdSla {
+  min-width: 100px;
+}
+
+.slaBadge {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.tdCodRecon {
+  min-width: 140px;
+}
+
+.reconText {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
