@@ -143,9 +143,9 @@ export const getBulkExcelSheet = async (typeId, vertical) => {
     `${BASE_URL}/catalog/categories/bulk-excel-sheet/${encodeURIComponent(typeId)}?vertical=${vertical}`,
     { credentials: "include" },
   );
-  const data = await response.json()
+  // const data = await response.json()
   if (!response.ok) throw new Error(data.message?? `HTTP ${response.status}`);
-  return response.blob();
+  return await response.blob();
 };
 
 // ── Bulk catalog upload ────────────────────────────────────

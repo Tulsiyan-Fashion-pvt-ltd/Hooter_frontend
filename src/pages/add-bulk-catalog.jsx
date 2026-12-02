@@ -480,7 +480,7 @@ export default function AddBulkCatalog() {
                   </div>
                 </div>
 
-                {/* 
+                
                 <div className={styles.buttonRow}>
                   <button
                     className={styles.submit}
@@ -490,7 +490,7 @@ export default function AddBulkCatalog() {
                     {uploadLoading ? "Uploading..." : "Submit"}
                   </button>
                 </div> 
-                */}
+               
               </div>
 
               {/* RIGHT SIDE COLUMN */}
