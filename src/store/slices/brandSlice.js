@@ -1,9 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-  connection: "unknown", // 'connected' | 'not connected' | 'unknown'
-  brands: null, // null | 'single brand' | Array<{ brand_id, brand_name }>
-  currentBrand: null, // { brand_id, brand_name } | null
+  connection: "unknown",
+  brands: null,
+  currentBrand: null,
   loading: false,
   error: null,
 };
