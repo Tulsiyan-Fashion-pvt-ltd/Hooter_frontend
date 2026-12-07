@@ -162,6 +162,7 @@ export const uploadBulkCatalog = async (typeId, file) => {
     `${BASE_URL}/catalog/products/bulk?type-id=${encodeURIComponent(typeId)}`,
     {
       method: "POST",
+      headers: {'X-CSRF-Token': await getCSRFToken()},
       credentials: "include",
       body: formData,
     },

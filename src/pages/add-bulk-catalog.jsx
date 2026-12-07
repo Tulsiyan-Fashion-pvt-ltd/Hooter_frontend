@@ -126,8 +126,8 @@ export default function AddBulkCatalog() {
         if (data.sse_url) {
           setErrorMessage("Processing bulk upload...");
           setUploadProgress("0%");
-          const BASE_URL = import.meta.env.VITE_BASEAPI;
-          const eventSource = new EventSource(`${BASE_URL}${data.sse_url}`, {
+          // const BASE_URL = import.meta.env.VITE_BASEAPI;
+          const eventSource = new EventSource(data.sse_url, {
             withCredentials: true,
           });
 
