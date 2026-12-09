@@ -1,0 +1,124 @@
+.tabsContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  flex-wrap: wrap;
+  box-sizing: border-box;
+}
+
+.pillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5, 6px);
+  border-radius: var(--radius-full, 9999px);
+  background-color: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-default, #e2e8f0);
+  font-family: var(--font-family-sans, inherit);
+  font-size: var(--font-size-sm, 13px);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--text-secondary, #334155);
+  cursor: pointer;
+  transition: all var(--transition-normal, 0.15s ease);
+  white-space: nowrap;
+  outline: none;
+  user-select: none;
+}
+
+.size-sm.pillBtn {
+  height: 28px;
+  padding: 0 12px;
+  font-size: var(--font-size-xs, 12px);
+}
+
+.size-md.pillBtn {
+  height: 34px;
+  padding: 0 16px;
+  font-size: var(--font-size-sm, 13px);
+}
+
+.pillBtn:hover {
+  background-color: var(--surface-subtle, #f1f5f9);
+  border-color: var(--color-neutral-300, #cbd5e1);
+  color: var(--text-primary, #0f172a);
+}
+
+.pillBtn.pillActivePrimary {
+  background-color: var(--color-primary-600);
+  border-color: var(--color-primary-600);
+  color: var(--color-neutral-0);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+}
+
+.pillBtn.pillActiveSlate {
+  background-color: var(--color-neutral-900);
+  border-color: var(--color-neutral-900);
+  color: var(--color-neutral-0);
+  font-weight: var(--font-weight-semibold);
+}
+
+.countBadge {
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full, 9999px);
+  background-color: var(--color-neutral-100, #f1f5f9);
+  color: var(--text-muted, #64748b);
+  font-weight: var(--font-weight-semibold, 600);
+  transition: all var(--transition-normal, 0.15s ease);
+}
+
+.countBadgeActive {
+  background-color: var(--surface-translucent-white);
+  color: var(--text-inverse);
+}
+
+.underlineContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5, 20px);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-default, #e2e8f0);
+  width: 100%;
+}
+
+.underlineContainer::-webkit-scrollbar {
+  display: none;
+}
+
+.underlineBtn {
+  background: none;
+  border: none;
+  padding: 10px 0 12px;
+  font-family: var(--font-family-sans, inherit);
+  font-size: var(--font-size-sm, 13.5px);
+  font-weight: var(--font-weight-medium, 500);
+  color: var(--text-muted, #64748b);
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  transition: color var(--transition-normal, 0.15s ease);
+  outline: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5, 6px);
+}
+
+.underlineBtn:hover {
+  color: var(--text-primary, #0f172a);
+}
+
+.underlineActive {
+  color: var(--color-primary-600, #2563eb);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.underlineActive::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--color-primary-600, #2563eb);
+  border-radius: var(--radius-xs, 4px) var(--radius-xs, 4px) 0 0;
+}
