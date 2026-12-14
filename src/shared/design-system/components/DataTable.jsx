@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './DataTable.module.css';
+import styles from '../styles/DataTable.module.css';
 import Button from './Button';
 import EmptyState from './EmptyState';
 

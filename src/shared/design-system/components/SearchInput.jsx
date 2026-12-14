@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import styles from './SearchInput.module.css';
+import styles from '../styles/SearchInput.module.css';
 
 /**
  * Enterprise Design System SearchInput Primitive

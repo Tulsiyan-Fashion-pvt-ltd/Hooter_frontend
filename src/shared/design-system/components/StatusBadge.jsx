@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './StatusBadge.module.css';
+import styles from '../styles/StatusBadge.module.css';
 import { getStatusVariant } from '../statusUtils';
 
 /**

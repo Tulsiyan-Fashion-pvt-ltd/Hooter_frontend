@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './FilterTabs.module.css';
+import styles from '../styles/FilterTabs.module.css';
 
 /**
  * Enterprise Design System FilterTabs Component

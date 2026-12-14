@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './FilterToolbar.module.css';
+import styles from '../styles/FilterToolbar.module.css';
 
 /**
  * Enterprise Design System FilterToolbar Component

@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import styles from './Pagination.module.css';
+import styles from '../styles/Pagination.module.css';
 
 /**
  * Enterprise Design System Pagination Primitive

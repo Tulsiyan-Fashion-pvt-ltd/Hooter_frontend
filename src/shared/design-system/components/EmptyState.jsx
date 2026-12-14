@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './EmptyState.module.css';
+import styles from '../styles/EmptyState.module.css';
 
 /**
  * Enterprise Design System EmptyState Primitive

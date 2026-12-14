@@ -1,5 +1,5 @@
-import React, { forwardRef } from 'react';
-import styles from './Button.module.css';
+import React from 'react';
+import styles from '../styles/Button.module.css';
 
 /**
  * Enterprise Design System Button Primitive
@@ -17,8 +17,9 @@ import styles from './Button.module.css';
  * @param {React.ReactNode} [props.children]
  * @param {string} [props.className='']
  * @param {Function} [props.onClick]
+ * @param {React.Ref} [props.ref]
  */
-const Button = forwardRef(function Button({
+export default function Button({
   variant = 'primary',
   size = 'md',
   isLoading = false,
@@ -31,8 +32,9 @@ const Button = forwardRef(function Button({
   children,
   className = '',
   onClick,
+  ref,
   ...restProps
-}, ref) {
+}) {
   const isDisabled = disabled || isLoading;
   const hasChildren = children !== undefined && children !== null && children !== '';
   const isIconOnly = iconOnly || (!hasChildren && Boolean(leftIcon || rightIcon));
@@ -73,6 +75,4 @@ const Button = forwardRef(function Button({
       ) : null}
     </button>
   );
-});
-
-export default Button;
+}
