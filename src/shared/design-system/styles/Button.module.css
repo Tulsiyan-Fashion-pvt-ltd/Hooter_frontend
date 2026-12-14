@@ -1,0 +1,196 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-medium);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none;
+  box-sizing: border-box;
+  white-space: nowrap;
+  user-select: none;
+  transition: var(--transition-normal);
+  line-height: var(--line-height-none);
+  position: relative;
+  overflow: hidden;
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.size-sm {
+  height: 28px;
+  padding: 0 var(--space-2-5);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+}
+
+.size-md {
+  height: 36px;
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-md);
+}
+
+.size-lg {
+  height: 44px;
+  padding: 0 var(--space-5);
+  font-size: var(--font-size-base);
+  border-radius: var(--radius-md);
+}
+
+.iconOnly.size-sm {
+  width: 28px;
+  padding: 0;
+}
+
+.iconOnly.size-md {
+  width: 36px;
+  padding: 0;
+}
+
+.iconOnly.size-lg {
+  width: 44px;
+  padding: 0;
+}
+
+.variant-primary {
+  background-color: var(--color-primary-600);
+  border-color: var(--color-primary-600);
+  color: var(--text-inverse);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+}
+
+.variant-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-700);
+  border-color: var(--color-primary-700);
+}
+
+.variant-primary:active:not(:disabled) {
+  background-color: var(--color-primary-800);
+  border-color: var(--color-primary-800);
+}
+
+.variant-secondary {
+  background-color: var(--surface-card);
+  border-color: var(--border-default);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-xs);
+}
+
+.variant-secondary:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.variant-secondary:active:not(:disabled) {
+  background-color: var(--color-neutral-100);
+}
+
+.variant-outline {
+  background-color: transparent;
+  border-color: var(--border-input);
+  color: var(--text-secondary);
+}
+
+.variant-outline:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.variant-ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.variant-ghost:hover:not(:disabled) {
+  background-color: var(--color-neutral-100);
+  color: var(--text-primary);
+}
+
+.variant-ghost:active:not(:disabled) {
+  background-color: var(--color-neutral-200);
+}
+
+.variant-danger {
+  background-color: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
+  color: var(--text-inverse);
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.25);
+}
+
+.variant-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-700);
+  border-color: var(--color-danger-700);
+}
+
+.variant-danger:active:not(:disabled) {
+  background-color: var(--color-danger-800);
+  border-color: var(--color-danger-800);
+}
+
+.variant-danger-outline {
+  background-color: transparent;
+  border-color: var(--color-danger-200);
+  color: var(--color-danger-700);
+}
+
+.variant-danger-outline:hover:not(:disabled) {
+  background-color: var(--color-danger-50);
+  border-color: var(--color-danger-solid);
+}
+
+.variant-pill {
+  border-radius: var(--radius-full);
+  background-color: var(--surface-card);
+  border-color: var(--border-default);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-xs);
+}
+
+.variant-pill:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.button.disabled,
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

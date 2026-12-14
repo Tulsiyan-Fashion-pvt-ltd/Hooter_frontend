@@ -1,0 +1,205 @@
+/* src/shared/design-system/tokens/tokens.css */
+@import './typography.css';
+
+:root {
+  /* ── 1. Color Palette: Neutrals (Slate / Gray Foundation) ── */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #081021; /* Matches dark sidebar */
+
+  /* ── 2. Primary Brand Color (Enterprise Royal Blue) ── */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb; /* Canonical Primary */
+  --color-primary-700: #1d4ed8; /* Canonical Hover */
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
+
+  /* ── 3. Semantic Colors: Success ── */
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-200: #bbf7d0;
+  --color-success-500: #22c55e;
+  --color-success-600: #16a34a; /* Solid Success */
+  --color-success-700: #15803d; /* Dark Text */
+  --color-success-bg: var(--color-success-50);
+  --color-success-border: var(--color-success-200);
+  --color-success-text: var(--color-success-700);
+  --color-success-solid: var(--color-success-600);
+
+  /* ── 4. Semantic Colors: Warning ── */
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706; /* Solid Warning */
+  --color-warning-700: #b45309; /* Dark Text */
+  --color-warning-bg: var(--color-warning-50);
+  --color-warning-border: var(--color-warning-200);
+  --color-warning-text: var(--color-warning-700);
+  --color-warning-solid: var(--color-warning-600);
+
+  /* ── 5. Semantic Colors: Danger ── */
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626; /* Solid Danger */
+  --color-danger-700: #b91c1c; /* Dark Text */
+  --color-danger-800: #991b1b; /* Active Danger */
+  --color-danger-bg: var(--color-danger-50);
+  --color-danger-border: var(--color-danger-200);
+  --color-danger-text: var(--color-danger-700);
+  --color-danger-solid: var(--color-danger-600);
+
+  /* ── 6. Semantic Colors: Info ── */
+  --color-info-50: #eff6ff;
+  --color-info-100: #dbeafe;
+  --color-info-200: #bfdbfe;
+  --color-info-500: #3b82f6;
+  --color-info-600: #2563eb;
+  --color-info-700: #1d4ed8;
+  --color-info-bg: var(--color-info-50);
+  --color-info-border: var(--color-info-200);
+  --color-info-text: var(--color-info-700);
+  --color-info-solid: var(--color-info-600);
+
+  /* ── 6b. Semantic Colors: Purple / RTO / Special Accent ── */
+  --color-purple-50: #f5f3ff;
+  --color-purple-200: #ddd6fe;
+  --color-purple-600: #7c3aed;
+  --color-purple-700: #6d28d9;
+  --color-purple-bg: var(--color-purple-50);
+  --color-purple-border: var(--color-purple-200);
+  --color-purple-text: var(--color-purple-700);
+  --color-purple-solid: var(--color-purple-600);
+
+  /* ── 7. Marketplace Channel Tokens ── */
+  --color-channel-flipkart: #2563eb;
+  --color-channel-amazon: #f59e0b;
+  --color-channel-myntra: #e11d48;
+  --color-channel-meesho: #9333ea;
+  --color-channel-ajio: #7c3aed;
+  --color-channel-shopify: #16a34a;
+  --color-channel-website: #10b981;
+
+  /* ── 8. Surface & Background Tokens ── */
+  --surface-page: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-table-header: #fafbfd;
+  --surface-subtle: #f1f5f9;
+  --surface-hover: #f8fafc;
+  --surface-selected: #eff6ff;
+  --surface-disabled: #f1f5f9;
+  --surface-overlay: rgba(15, 23, 42, 0.45);
+  --surface-overlay-light: rgba(255, 255, 255, 0.8);
+  --surface-translucent-white: rgba(255, 255, 255, 0.22);
+
+  /* ── 9. Border Tokens ── */
+  --border-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-input: #cbd5e1;
+  --border-strong: #94a3b8;
+  --border-focus: var(--color-primary-600);
+  --border-danger: var(--color-danger-600);
+
+  /* ── 10. Text Tokens ── */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-light: #94a3b8;
+  --text-inverse: #ffffff;
+  --text-link: var(--color-primary-600);
+
+  /* ── 11. Spacing Scale (4px Base Grid) ── */
+  --space-0: 0px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ── 12. Border Radius Scale ── */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-full: 9999px;
+
+  /* ── 13. Elevation & Shadows ── */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-drawer: -4px 0 24px rgba(0, 0, 0, 0.09);
+  --shadow-popover: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+
+  /* ── 14. Focus Ring Styles ── */
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  --focus-ring-danger: 0 0 0 3px rgba(220, 38, 38, 0.2);
+
+  /* ── 15. Transitions ── */
+  --transition-fast: all 0.1s ease;
+  --transition-normal: all 0.15s ease;
+  --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── 16. Z-Index Scale ── */
+  --z-base: 0;
+  --z-dock: 40;
+  --z-sticky: 50;
+  --z-dropdown: 100;
+  --z-backdrop: 200;
+  --z-drawer: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-toast: 600;
+  --z-tooltip: 700;
+
+  /* ── 17. Layout Metrics & Responsive Breakpoints ── */
+  --layout-header-height: 60px;
+  --layout-sidebar-width: 240px;
+  --layout-sidebar-collapsed: 76px;
+  --layout-page-gutter: 24px;
+  --layout-page-padding-y: 20px;
+  --layout-max-width: 1600px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1440px;
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --layout-page-gutter: 32px;
+  }
+}
