@@ -40,6 +40,12 @@
 
 import { useState, useRef, useEffect } from "react";
 import styles from "../css/pages/inventory.Inventory.module.css";
+import {
+  Button,
+  FilterTabs,
+  FilterToolbar,
+  SearchInput,
+} from "../shared/design-system";
 
 /* ─── Internal: single dropdown with open/close state ───────────────────────── */
 function FilterDropdown({ label, options, onChange }) {
@@ -143,90 +149,66 @@ export default function InventoryFilterBar({
   rightSlot,
 }) {
   return (
-    <div className={styles.topNav}>
-
-      {/* ── Left: status tabs + dropdown filters ─────────────────────────── */}
-      <div className={styles.filterTabs} role="group" aria-label="Filter options">
-
-        {/* Status / type tabs with optional count badge */}
-        {tabs.map(({ id, label, count }) => (
-          <button
-            key={id}
-            type="button"
-            className={`${styles.filterTab} ${activeTab === id ? styles.filterTabActive : ""}`}
-            onClick={() => onTabChange?.(id)}
-            aria-pressed={activeTab === id}
-          >
-            <span>{label}</span>
-            {count !== undefined && (
-              <span
-                className={`${styles.filterTabCount} ${activeTab === id ? styles.filterTabCountActive : ""}`}
-              >
-                {count}
-              </span>
-            )}
-          </button>
-        ))}
-
-        {/* Optional dropdown filters (Warehouse, Supplier, etc.) */}
-        {dropdowns.map((dd) => (
-          <FilterDropdown
-            key={dd.label}
-            label={dd.label}
-            options={dd.options}
-            onChange={onDropdownChange}
+    <FilterToolbar
+      className={styles.topNav}
+      left={
+        <>
+          <FilterTabs
+            variant="pill"
+            size="md"
+            activeColor="primary"
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={(id) => onTabChange?.(id)}
           />
-        ))}
-      </div>
 
-      {/* ── Right: search input + export button + optional slot ──────────── */}
-      <div className={styles.actionGroup}>
-
-        {/* Search input */}
-        <div className={styles.searchBox}>
-          <svg
-            className={styles.searchIcon}
-            fill="none" viewBox="0 0 24 24"
-            stroke="currentColor" strokeWidth={2}
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round" strokeLinejoin="round"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          {/* Optional dropdown filters (Warehouse, Supplier, etc.) */}
+          {dropdowns.map((dd) => (
+            <FilterDropdown
+              key={dd.label}
+              label={dd.label}
+              options={dd.options}
+              onChange={onDropdownChange}
             />
-          </svg>
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder={searchPlaceholder}
+          ))}
+        </>
+      }
+      right={
+        <>
+          <SearchInput
+            size="md"
             value={searchValue}
             onChange={(e) => onSearchChange?.(e.target.value)}
+            onClear={() => onSearchChange?.("")}
+            placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
+            className={styles.inventorySearch}
           />
-        </div>
 
-        {/* Export button */}
-        <button
-          className={styles.btnExport}
-          title="Export"
-          onClick={onExport}
-        >
-          <svg
-            width="14" height="14" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor"
-            strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
-            aria-hidden="true"
+          <Button
+            variant="secondary"
+            size="md"
+            title="Export"
+            onClick={onExport}
+            leftIcon={
+              <svg
+                width="14" height="14" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor"
+                strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+            }
           >
-            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Export
-        </button>
+            Export
+          </Button>
 
-        {/* Optional extra element (e.g. "+ Create inward" button) */}
-        {rightSlot}
-      </div>
-
-    </div>
+          {/* Optional extra element (e.g. "+ Create inward" button) */}
+          {rightSlot}
+        </>
+      }
+    />
   );
 }
 
