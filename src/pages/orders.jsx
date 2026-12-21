@@ -1,6 +1,16 @@
 import { useState, useMemo } from "react";
 import styles from "../css/pages/Orders.module.css";
-import searchIcon from "../assets/icons/search.svg";
+import {
+  Button,
+  DataTable,
+  EmptyState,
+  FilterTabs,
+  FilterToolbar,
+  Pagination,
+  SearchInput,
+  StatusBadge,
+} from "../shared/design-system";
+import { downloadCsv, parseCurrency } from "../shared/utils/exportCsv";
 
 // ─── Initial 26 Orders Data matching UI screenshots ────────────────────────
 const INITIAL_ORDERS = [
@@ -961,6 +971,11 @@ export default function Orders() {
   const [activeTab, setActiveTab] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [sortColumn, setSortColumn] = useState(null);
+  const [sortDirection, setSortDirection] = useState("asc");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   // Dynamic status counts
   const counts = useMemo(() => {
@@ -973,6 +988,17 @@ export default function Orders() {
       needsAttention: INITIAL_ORDERS.filter((o) => o.sla === "Needs attention").length,
     };
   }, []);
+
+  const filterTabs = useMemo(
+    () => [
+      { id: "All", label: "All", count: counts.all },
+      { id: "Processing", label: "Processing", count: counts.processing },
+      { id: "Ready to ship", label: "Ready to ship", count: counts.readyToShip },
+      { id: "Shipped", label: "Shipped", count: counts.shipped },
+      { id: "Delivered", label: "Delivered", count: counts.delivered },
+    ],
+    [counts]
+  );
 
   // Filtered orders list based on Tab and Search query
   const filteredOrders = useMemo(() => {
@@ -999,6 +1025,186 @@ export default function Orders() {
       return true;
     });
   }, [activeTab, searchQuery]);
+
+  const sortedOrders = useMemo(() => {
+    if (!sortColumn) return filteredOrders;
+    const copy = [...filteredOrders];
+    const dir = sortDirection === "asc" ? 1 : -1;
+
+    copy.sort((a, b) => {
+      let valA;
+      let valB;
+
+      if (sortColumn === "amount") {
+        valA = parseCurrency(a.amount);
+        valB = parseCurrency(b.amount);
+      } else if (sortColumn === "customer") {
+        valA = a.customer.name.toLowerCase();
+        valB = b.customer.name.toLowerCase();
+      } else {
+        valA = String(a[sortColumn] ?? "").toLowerCase();
+        valB = String(b[sortColumn] ?? "").toLowerCase();
+      }
+
+      if (valA < valB) return -1 * dir;
+      if (valA > valB) return 1 * dir;
+      return 0;
+    });
+
+    return copy;
+  }, [filteredOrders, sortColumn, sortDirection]);
+
+  const paginatedOrders = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return sortedOrders.slice(start, start + pageSize);
+  }, [sortedOrders, currentPage, pageSize]);
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    setCurrentPage(1);
+  };
+
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleSearchClear = () => {
+    setSearchQuery("");
+    setCurrentPage(1);
+  };
+
+  const handleSort = (columnKey, nextDirection) => {
+    setSortColumn(columnKey);
+    setSortDirection(nextDirection);
+    setCurrentPage(1);
+  };
+
+  const handleSelectRow = (rowId) => {
+    setSelectedRowKeys((prev) =>
+      prev.includes(rowId) ? prev.filter((id) => id !== rowId) : [...prev, rowId]
+    );
+  };
+
+  const handleSelectAll = (checked, visibleRows) => {
+    const visibleIds = visibleRows.map((row) => row.id);
+    if (checked) {
+      setSelectedRowKeys((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    } else {
+      setSelectedRowKeys((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    }
+  };
+
+  const handleExport = (rowsToExport) => {
+    const sourceRows = Array.isArray(rowsToExport) ? rowsToExport : sortedOrders;
+    downloadCsv(
+      "orders_export.csv",
+      ["Order ID", "Customer", "Channel", "Items", "Amount", "Priority", "Status", "SLA"],
+      sourceRows.map((o) => [
+        o.id,
+        o.customer.name,
+        o.channel,
+        o.itemsSummary,
+        o.amount,
+        o.priority,
+        o.status,
+        o.sla,
+      ])
+    );
+  };
+
+  const orderColumns = useMemo(
+    () => [
+      {
+        key: "id",
+        header: "Order",
+        sortable: true,
+        render: (_, order) => <span className={styles.orderId}>{order.id}</span>,
+      },
+      {
+        key: "customer",
+        header: "Customer",
+        sortable: true,
+        render: (_, order) => (
+          <div className={styles.customerWrapper}>
+            <div
+              className={styles.avatar}
+              style={{ backgroundColor: order.customer.bg }}
+            >
+              {order.customer.initials}
+            </div>
+            <span className={styles.customerName}>{order.customer.name}</span>
+          </div>
+        ),
+      },
+      {
+        key: "channel",
+        header: "Channel",
+        sortable: true,
+        render: (_, order) => (
+          <div className={styles.channelWrapper}>
+            <span
+              className={styles.channelDot}
+              style={{ backgroundColor: order.channelColor }}
+            />
+            <span>{order.channel}</span>
+          </div>
+        ),
+      },
+      {
+        key: "itemsSummary",
+        header: "Items",
+        render: (_, order) => (
+          <div className={styles.itemsText} title={order.itemsSummary}>
+            {order.itemsSummary}
+          </div>
+        ),
+      },
+      {
+        key: "amount",
+        header: "Amount",
+        sortable: true,
+        render: (_, order) => <span className={styles.amountText}>{order.amount}</span>,
+      },
+      {
+        key: "priority",
+        header: "Priority",
+        sortable: true,
+        render: (_, order) => (
+          <StatusBadge
+            status={order.priority}
+            variant={order.priority === "Express" ? "warning" : "neutral"}
+            dot={false}
+            size="sm"
+            label={order.priority}
+          />
+        ),
+      },
+      {
+        key: "status",
+        header: "Status",
+        sortable: true,
+        render: (_, order) => <StatusBadge status={order.status} size="sm" />,
+      },
+      {
+        key: "sla",
+        header: "SLA",
+        render: (_, order) => (
+          <StatusBadge
+            status={order.sla}
+            variant={order.sla === "On track" ? "success" : "danger"}
+            size="sm"
+          />
+        ),
+      },
+    ],
+    []
+  );
+
+  const selectedOrdersList = useMemo(
+    () => INITIAL_ORDERS.filter((o) => selectedRowKeys.includes(o.id)),
+    [selectedRowKeys]
+  );
 
   const handleRowClick = (order) => {
     if (selectedOrder?.id === order.id) {
@@ -1055,184 +1261,109 @@ export default function Orders() {
         </div>
       </section>
 
-      {/* ── Filter Pills & Search Bar (In One Line) ─────────────── */}
-      <div className={styles.controlsBar}>
-        <div className={styles.filterPillsRow}>
-          <button
-            className={`${styles.filterPill} ${activeTab === "All" ? styles.filterPillActive : ""}`}
-            onClick={() => setActiveTab("All")}
-          >
-            All {counts.all}
-          </button>
-
-          <button
-            className={`${styles.filterPill} ${activeTab === "Processing" ? styles.filterPillActive : ""}`}
-            onClick={() => setActiveTab("Processing")}
-          >
-            Processing {counts.processing}
-          </button>
-
-          <button
-            className={`${styles.filterPill} ${activeTab === "Ready to ship" ? styles.filterPillActive : ""}`}
-            onClick={() => setActiveTab("Ready to ship")}
-          >
-            Ready to ship {counts.readyToShip}
-          </button>
-
-          <button
-            className={`${styles.filterPill} ${activeTab === "Shipped" ? styles.filterPillActive : ""}`}
-            onClick={() => setActiveTab("Shipped")}
-          >
-            Shipped {counts.shipped}
-          </button>
-
-          <button
-            className={`${styles.filterPill} ${activeTab === "Delivered" ? styles.filterPillActive : ""}`}
-            onClick={() => setActiveTab("Delivered")}
-          >
-            Delivered {counts.delivered}
-          </button>
-        </div>
-
-        <div className={styles.searchBox}>
-          <img src={searchIcon} alt="Search" className={styles.searchIcon} />
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Search order ID, customer or SKU"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+      {/* ── Filter Pills & Search Bar (Unified FilterToolbar) ────── */}
+      <FilterToolbar
+        className={styles.controlsBar}
+        left={
+          <FilterTabs
+            variant="pill"
+            size="md"
+            activeColor="primary"
+            tabs={filterTabs}
+            activeTab={activeTab}
+            onChange={handleTabChange}
           />
-        </div>
-      </div>
+        }
+        right={
+          <>
+            <SearchInput
+              size="md"
+              value={searchQuery}
+              onChange={handleSearchChange}
+              onClear={handleSearchClear}
+              placeholder="Search order ID, customer or SKU"
+              aria-label="Search orders"
+              className={styles.ordersSearch}
+            />
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => handleExport()}
+              leftIcon={
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+              }
+            >
+              Export
+            </Button>
+          </>
+        }
+      />
 
       {/* ── Main Split View (Orders Table + Detail Drawer) ────── */}
       <div className={styles.mainSplit}>
-        {/* Table Container */}
-        <div className={styles.tableCard}>
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
-              <thead>
-                <tr className={styles.tableHeadRow}>
-                  <th className={styles.th}>Order</th>
-                  <th className={styles.th}>Customer</th>
-                  <th className={styles.th}>Channel</th>
-                  <th className={styles.th}>Items</th>
-                  <th className={styles.th}>Amount</th>
-                  <th className={styles.th}>Priority</th>
-                  <th className={styles.th}>Status</th>
-                  <th className={styles.th}>SLA</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOrders.length === 0 ? (
-                  <tr>
-                    <td colSpan="8">
-                      <div className={styles.emptyState}>
-                        <p className={styles.emptyStateTitle}>No orders found</p>
-                        <p className={styles.emptyStateDesc}>
-                          Try clearing your filters or search keywords.
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  filteredOrders.map((order) => {
-                    const isSelected = selectedOrder?.id === order.id;
-
-                    // Status pill styling
-                    let statusClass = styles.statusProcessing;
-                    if (order.status === "Shipped") statusClass = styles.statusShipped;
-                    else if (order.status === "Delivered") statusClass = styles.statusDelivered;
-                    else if (order.status === "Ready to ship") statusClass = styles.statusReady;
-
-                    // SLA pill styling
-                    const slaClass =
-                      order.sla === "On track" ? styles.slaOnTrack : styles.slaNeedsAttention;
-
-                    // Priority styling
-                    const priorityClass =
-                      order.priority === "Express"
-                        ? styles.priorityExpress
-                        : styles.priorityStandard;
-
-                    return (
-                      <tr
-                        key={order.id}
-                        className={`${styles.tableRow} ${isSelected ? styles.tableRowSelected : ""}`}
-                        onClick={() => handleRowClick(order)}
-                      >
-                        {/* Order ID */}
-                        <td className={styles.td}>
-                          <span className={styles.orderId}>{order.id}</span>
-                        </td>
-
-                        {/* Customer */}
-                        <td className={styles.td}>
-                          <div className={styles.customerWrapper}>
-                            <div
-                              className={styles.avatar}
-                              style={{ backgroundColor: order.customer.bg }}
-                            >
-                              {order.customer.initials}
-                            </div>
-                            <span className={styles.customerName}>{order.customer.name}</span>
-                          </div>
-                        </td>
-
-                        {/* Channel */}
-                        <td className={styles.td}>
-                          <div className={styles.channelWrapper}>
-                            <span
-                              className={styles.channelDot}
-                              style={{ backgroundColor: order.channelColor }}
-                            />
-                            <span>{order.channel}</span>
-                          </div>
-                        </td>
-
-                        {/* Items */}
-                        <td className={styles.td}>
-                          <div className={styles.itemsText} title={order.itemsSummary}>
-                            {order.itemsSummary}
-                          </div>
-                        </td>
-
-                        {/* Amount */}
-                        <td className={styles.td}>
-                          <span className={styles.amountText}>{order.amount}</span>
-                        </td>
-
-                        {/* Priority */}
-                        <td className={styles.td}>
-                          <span className={`${styles.priorityBadge} ${priorityClass}`}>
-                            {order.priority}
-                          </span>
-                        </td>
-
-                        {/* Status */}
-                        <td className={styles.td}>
-                          <span className={`${styles.badge} ${statusClass}`}>
-                            <span className={styles.badgeDot} />
-                            {order.status}
-                          </span>
-                        </td>
-
-                        {/* SLA */}
-                        <td className={styles.td}>
-                          <span className={`${styles.badge} ${slaClass}`}>
-                            <span className={styles.badgeDot} />
-                            {order.sla}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <DataTable
+          className={styles.ordersDataTable}
+          columns={orderColumns}
+          data={paginatedOrders}
+          rowKey="id"
+          selectable
+          selectedRowKeys={selectedRowKeys}
+          onSelectRow={handleSelectRow}
+          onSelectAll={handleSelectAll}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSort={handleSort}
+          onRowClick={handleRowClick}
+          rowClassName={(row) => (selectedOrder?.id === row.id ? styles.tableRowSelected : "")}
+          selectionBanner={
+            selectedRowKeys.length > 0 ? (
+              <div className={styles.selectionBanner}>
+                <span className={styles.selectionCount}>
+                  {selectedRowKeys.length} order{selectedRowKeys.length !== 1 ? "s" : ""} selected
+                </span>
+                <div className={styles.selectionActions}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleExport(selectedOrdersList)}
+                  >
+                    Export selected
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedRowKeys([])}
+                  >
+                    Clear
+                  </Button>
+                </div>
+              </div>
+            ) : null
+          }
+          emptyContent={
+            <EmptyState
+              size="compact"
+              title="No orders found"
+              description="Try clearing your filters or search keywords."
+            />
+          }
+          footerContent={
+            sortedOrders.length > 0 ? (
+              <Pagination
+                currentPage={currentPage}
+                totalCount={sortedOrders.length}
+                pageSize={pageSize}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={(n) => {
+                  setPageSize(n);
+                  setCurrentPage(1);
+                }}
+              />
+            ) : null
+          }
+        />
 
         {/* ── Detail Drawer (Second Image) ────────────────────── */}
         {selectedOrder && (

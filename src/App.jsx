@@ -24,6 +24,8 @@ import ProductDetails from "./pages/product-details";
 import Integrations from "./pages/integrations";
 import StockInventory from "./pages/stockInventory";
 import ConsignmentsInventory from "./pages/consignmentsInventory";
+import Shipping from "./pages/shipping";
+import Payments from "./pages/payments";
 
 
 
@@ -66,14 +68,22 @@ function App() {
           <Route path="/catalog/add-bulk-catalog" element={<AddBulkCatalog />} />
           <Route path="/catalog/edit" element={<EditInventory />} />
 
-          {/* Redirect /inventory to default tab /inventory/stock */}
-          <Route path="/inventory" element={<Navigate to="/inventory/stock" replace />} />
+          {/* Redirect /inventory to default tab /inventory/stocks */}
+          <Route path="/inventory" element={<Navigate to="/inventory/stocks" replace />} />
+          <Route path="/inventory/stock" element={<Navigate to="/inventory/stocks" replace />} />
           <Route path="/inventory/stocks" element={<StockInventory/>} />
+          <Route path="/inventory/inward" element={<Navigate to="/inventory/consignments" replace />} />
           <Route path="/inventory/consignments" element={<ConsignmentsInventory />} />
           <Route path="/inventory/grn" element={<Inventory tab={"grn"} />} />
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/active-orders" element={<Orders />} />
           <Route path="/orders/all-orders" element={<Orders />} />
+          <Route path="/all-orders" element={<Orders />} />
+          <Route path="/orders/processing" element={<Orders />} />
+          <Route path="/shipping" element={<Shipping />} />
+          <Route path="/shipping/all-shipments" element={<Shipping />} />
+          <Route path="/payments" element={<Payments />} />
+          <Route path="/payments/transactions" element={<Payments />} />
           <Route path="/integrations" element={<Integrations />} />
           <Route path="/settings/integrations" element={<Integrations />} />
           <Route path="/platforms/flipkart/auth/callback" element={<Integrations />} />

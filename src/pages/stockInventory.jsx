@@ -5,6 +5,12 @@ import { getInventoryStocksOverview, getInventoryStocks } from "../services/inve
 import styles from "../css/pages/inventory.Inventory.module.css";
 import StatCardsRow        from "../components/StatCardsRow";
 import InventoryFilterBar  from "../components/InventoryFilterBar";
+import {
+  DataTable,
+  EmptyState,
+  Pagination,
+  StatusBadge,
+} from "../shared/design-system";
 const url = import.meta.env.VITE_BASEAPI;
 
 
@@ -59,18 +65,6 @@ function normalizeStatus(backendStatus, pct) {
     if (s === "overstocked") return "Overstocked";
   }
   return deriveStatus(pct);
-}
-
-
-/** Maps a status string → the CSS module class name for its badge colour. */
-function statusClass(status, s) {
-  switch (status) {
-    case "In stock":     return s.badgeInStock;
-    case "Low stock":    return s.badgeLowStock;
-    case "Out of stock": return s.badgeOOS;
-    case "Overstocked":  return s.badgeOverstock;
-    default:             return "";
-  }
 }
 
 
@@ -386,12 +380,7 @@ export default function StockInventory() {
     return Number(stocks.total || 0);
   }, [filter, stocks]);
 
-  const totalPages = useMemo(() => {
-    if (activeCount > 0) {
-      return Math.ceil(activeCount / rowsPerPage);
-    }
-    return Math.max(1, Math.ceil(filtered.length / rowsPerPage));
-  }, [activeCount, filtered.length, rowsPerPage]);
+  const totalCount = activeCount > 0 ? activeCount : filtered.length;
 
 
 
@@ -428,6 +417,117 @@ export default function StockInventory() {
     { id: "sellable", label: "In stock",     count: stocks.sellable },
     { id: "low",      label: "Low stock",    count: stocks.low      },
     { id: "oos",      label: "Out of stock", count: stocks.oos      },
+  ];
+
+  const stockColumns = [
+    {
+      key: "product",
+      header: "PRODUCT",
+      render: (_, item) => {
+        let imageUrl = item.main_image || "";
+        if (!imageUrl && item.image_url) {
+          try {
+            imageUrl = item.image_url.startsWith("http")
+              ? item.image_url
+              : `${url}${JSON.parse(item.image_url).webp_card || item.image_url}`;
+          } catch {
+            imageUrl = item.image_url;
+          }
+        }
+        return (
+          <div className={styles.productCell}>
+            <ProductThumb
+              src={imageUrl}
+              title={item.product_title || "Product"}
+            />
+
+            <div className={styles.productInfo}>
+              <button
+                className={styles.productNameBtn}
+                onClick={() => setDistributeItem(item)}
+                title={`Distribute stock for ${item.product_title || "item"}`}
+              >
+                {item.product_title || "Untitled"}
+              </button>
+              <span className={styles.productSku}>
+                {item.sku_id || item.usku_id || "—"}
+              </span>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      key: "category",
+      header: "CATEGORY",
+      render: (_, item) => (
+        <span className={styles.categoryPill}>
+          {item.type_name || item.product_type || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "stock",
+      header: "STOCK",
+      align: "right",
+      render: (_, item) => {
+        const stock = Number(item.stock ?? item.product_stock ?? 0);
+        return stock.toLocaleString("en-IN");
+      },
+    },
+    {
+      key: "stockValue",
+      header: "STOCK VALUE",
+      align: "right",
+      render: (_, item) => formatRowStockValue(item),
+    },
+    {
+      key: "stockLevel",
+      header: "STOCK LEVEL",
+      render: (_, item) => {
+        const stock = Number(item.stock ?? item.product_stock ?? 0);
+        const maxStock = 400;
+        const pct =
+          item._pct !== undefined
+            ? item._pct
+            : Math.max(0, Math.min(100, Math.round((stock / maxStock) * 100)));
+        return (
+          <div className={styles.levelCell}>
+            <StockBar pct={pct} />
+            <span className={styles.levelPct}>{pct}%</span>
+          </div>
+        );
+      },
+    },
+    {
+      key: "status",
+      header: "STATUS",
+      render: (_, item) => {
+        const stock = Number(item.stock ?? item.product_stock ?? 0);
+        const maxStock = 400;
+        const pct =
+          item._pct !== undefined
+            ? item._pct
+            : Math.max(0, Math.min(100, Math.round((stock / maxStock) * 100)));
+        const status = normalizeStatus(item.status, pct);
+        return (
+          <StatusBadge
+            status={status}
+            variant={status === "Overstocked" ? "info" : undefined}
+            size="sm"
+          />
+        );
+      },
+    },
+    {
+      key: "updated_at",
+      header: "LAST UPDATED",
+      render: (_, item) => (
+        <span className={styles.updatedCell}>
+          {formatUpdatedAt(item.updated_at)}
+        </span>
+      ),
+    },
   ];
 
   return (
@@ -542,230 +642,54 @@ export default function StockInventory() {
       />
 
 
-      {selected.size > 0 && (
-        <div className={styles.selectionBanner} role="status" aria-live="polite">
-          <span className={styles.selectionCount}>
-            {selected.size} SKU{selected.size !== 1 ? "s" : ""} selected
-          </span>
-          <div className={styles.selectionActions}>
-            <button className={styles.selActionBtn}>Update reorder level</button>
-            <button className={styles.selActionBtn}>Move warehouse</button>
-            <button className={styles.selActionBtn}>Export selected</button>
-          </div>
-        </div>
-      )}
-
-
-      <div className={styles.tableWrapper} role="region" aria-label="Inventory table">
-        <table className={styles.dataTable}>
-
-          {/* ── Column Headers ────────────────────────────────────────── */}
-          <thead>
-            <tr className={styles.tableHead}>
-              <th className={styles.thCheck}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={allPageSelected}
-                  onChange={toggleAll}
-                  aria-label="Select all visible rows"
-                />
-              </th>
-              <th className={styles.thProduct}>PRODUCT</th>
-              <th className={styles.thCell}>CATEGORY</th>
-              <th className={styles.thNum}>STOCK</th>
-              <th className={styles.thNum}>STOCK VALUE</th>
-              <th className={styles.thLevel}>STOCK LEVEL</th>
-              <th className={styles.thCell}>STATUS</th>
-              <th className={styles.thCell}>LAST UPDATED</th>
-            </tr>
-          </thead>
-
-          {/* ── Table Body ────────────────────────────────────────────── */}
-          <tbody>
-            {fetchingItems ? (
-              <tr>
-                <td colSpan={8} className={styles.emptyRow}>
-                  Loading inventory items...
-                </td>
-              </tr>
-            ) : pageItems.length === 0 ? (
-              /* Empty state */
-              <tr>
-                <td colSpan={8} className={styles.emptyRow}>
-                  No inventory items found.
-                </td>
-              </tr>
-            ) : (
-              pageItems.map((item, index) => {
-                const id        = item.usku_id || item.sku_id || `row-${index}`;
-                const isChecked = selected.has(id);
-                const stock     = Number(item.stock ?? item.product_stock ?? 0);
-
-                const maxStock  = 400;
-                const pct       = item._pct !== undefined
-                  ? item._pct
-                  : Math.max(0, Math.min(100, Math.round((stock / maxStock) * 100)));
-
-                const status    = normalizeStatus(item.status, pct);
-                const badgeCls  = statusClass(status, styles);
-
-                /* Build image URL from API data */
-                let imageUrl = item.main_image || "";
-                if (!imageUrl && item.image_url) {
-                  try {
-                    imageUrl = item.image_url.startsWith("http")
-                      ? item.image_url
-                      : `${url}${JSON.parse(item.image_url).webp_card || item.image_url}`;
-                  } catch {
-                    imageUrl = item.image_url;
-                  }
-                }
-
-                return (
-                  <tr
-                    key={id}
-                    className={`${styles.tableRow} ${isChecked ? styles.tableRowSelected : ""}`}
-                  >
-                    {/* Checkbox */}
-                    <td className={styles.tdCheck}>
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={isChecked}
-                        onChange={() => toggleRow(id)}
-                        aria-label={`Select ${item.product_title || "item"}`}
-                      />
-                    </td>
-
-                    {/* Product – thumbnail + clickable title + SKU */}
-                    <td className={styles.tdProduct}>
-                      <div className={styles.productCell}>
-                        <ProductThumb
-                          src={imageUrl}
-                          title={item.product_title || "Product"}
-                        />
-
-                        <div className={styles.productInfo}>
-                          {/*
-                           * Product name &ndash; rendered as a button so it is keyboard-
-                           * accessible without interfering with the row checkbox.
-                           * Clicking it opens the Distribute modal.
-                           */}
-                          <button
-                            className={styles.productNameBtn}
-                            onClick={() => setDistributeItem(item)}
-                            title={`Distribute stock for ${item.product_title || "item"}`}
-                          >
-                            {item.product_title || "Untitled"}
-                          </button>
-                          <span className={styles.productSku}>{item.sku_id || item.usku_id || "—"}</span>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Category */}
-                    <td className={styles.tdCell}>
-                      <span className={styles.categoryPill}>
-                        {item.type_name || item.product_type || "—"}
-                      </span>
-                    </td>
-
-                    {/* Available Stock */}
-                    <td className={styles.tdNum}>{stock.toLocaleString("en-IN")}</td>
-
-                    {/* Stock Value */}
-                    <td className={styles.tdNum}>{formatRowStockValue(item)}</td>
-
-                    {/* Stock Level – bar + percentage */}
-                    <td className={styles.tdLevel}>
-                      <div className={styles.levelCell}>
-                        <StockBar pct={pct} />
-                        <span className={styles.levelPct}>{pct}%</span>
-                      </div>
-                    </td>
-
-                    {/* Status badge */}
-                    <td className={styles.tdCell}>
-                      <span className={`${styles.statusBadge} ${badgeCls}`}>
-                        <span className={styles.statusDot} />
-                        {status}
-                      </span>
-                    </td>
-
-                    {/* Last Updated */}
-                    <td className={styles.tdCell}>
-                      <span className={styles.updatedCell}>
-                        {formatUpdatedAt(item.updated_at)}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-
-      <div className={styles.pagination}>
-
-        {/* Rows-per-page selector */}
-        <div className={styles.paginationLeft}>
-          <label htmlFor="rowsPerPage" className={styles.paginationLabel}>
-            Rows per page
-          </label>
-          <select
-            id="rowsPerPage"
-            className={styles.paginationSelect}
-            value={rowsPerPage}
-            onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); }}
-          >
-            {[10, 15, 20, 30, 50].map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-          <span className={styles.paginationInfo}>
-            Showing {filtered.length === 0 ? 0 : (page - 1) * rowsPerPage + 1}–
-            {Math.min(page * rowsPerPage, activeCount > 0 ? activeCount : (page - 1) * rowsPerPage + filtered.length)} of {activeCount > 0 ? activeCount : filtered.length}
-          </span>
-        </div>
-
-        {/* Page number buttons */}
-        <div className={styles.paginationRight}>
-          {/* Previous arrow */}
-          <button
-            className={styles.pageBtn}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            aria-label="Previous page"
-          >
-            ‹
-          </button>
-
-          {/* Page numbers (max 4 visible) */}
-          {Array.from({ length: Math.min(totalPages, 4) }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              className={`${styles.pageBtn} ${page === n ? styles.pageBtnActive : ""}`}
-              onClick={() => setPage(n)}
-              aria-current={page === n ? "page" : undefined}
-            >
-              {n}
-            </button>
-          ))}
-
-          {/* Next arrow */}
-          <button
-            className={styles.pageBtn}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page >= totalPages}
-            aria-label="Next page"
-          >
-            ›
-          </button>
-        </div>
-      </div>
+      <DataTable
+        columns={stockColumns}
+        data={pageItems}
+        rowKey={(item, idx) => item.usku_id || item.sku_id || `row-${idx}`}
+        selectable
+        selectedRowKeys={selected}
+        allSelected={allPageSelected}
+        onSelectRow={(id) => toggleRow(id)}
+        onSelectAll={() => toggleAll()}
+        isLoading={fetchingItems}
+        loadingMessage="Loading inventory items..."
+        selectionBanner={
+          selected.size > 0 ? (
+            <div className={styles.selectionBanner} role="status" aria-live="polite">
+              <span className={styles.selectionCount}>
+                {selected.size} SKU{selected.size !== 1 ? "s" : ""} selected
+              </span>
+              <div className={styles.selectionActions}>
+                <button className={styles.selActionBtn}>Update reorder level</button>
+                <button className={styles.selActionBtn}>Move warehouse</button>
+                <button className={styles.selActionBtn}>Export selected</button>
+              </div>
+            </div>
+          ) : null
+        }
+        emptyContent={
+          <EmptyState
+            size="compact"
+            title="No inventory items found"
+            description="Try clearing your search or selecting another stock filter."
+          />
+        }
+        footerContent={
+          totalCount > 0 ? (
+            <Pagination
+              currentPage={page}
+              totalCount={totalCount}
+              pageSize={rowsPerPage}
+              pageSizeOptions={[10, 15, 20, 30, 50]}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => {
+                setRowsPerPage(n);
+                setPage(1);
+              }}
+            />
+          ) : null
+        }
+      />
 
 
       {distributeItem && (

@@ -3,6 +3,14 @@ import { useNavigate }                  from "react-router-dom";
 
 import styles            from "../css/pages/inventory.Inventory.module.css";
 import CreateInwardPopup from "../components/createInwardPopup";
+import InventoryFilterBar from "../components/InventoryFilterBar";
+import {
+  Button,
+  DataTable,
+  EmptyState,
+  Pagination,
+  StatusBadge,
+} from "../shared/design-system";
 
 /* ─── Base API URL ───────────────────────────────────────────────────────── */
 const BASE_URL = import.meta.env.VITE_BASEAPI;
@@ -586,6 +594,8 @@ export default function ConsignmentsInventory() {
 
   const [page,         setPage]         = useState(1);
   const [rowsPerPage,  setRowsPerPage]  = useState(10);
+  const [sortColumn,   setSortColumn]   = useState(null);
+  const [sortDirection, setSortDirection] = useState("asc");
 
   /* ── Fetch aggregate counts ─────────────────────────────────────────────── */
   useEffect(() => {
@@ -676,13 +686,31 @@ export default function ConsignmentsInventory() {
     );
   }, [items, search]);
 
-  /* ── Pagination slice ───────────────────────────────────────────────────── */
-  const pageItems  = useMemo(() => {
-    const start = (page - 1) * rowsPerPage;
-    return filtered.slice(start, start + rowsPerPage);
-  }, [filtered, page, rowsPerPage]);
+  /* ── Sorting & pagination slice ─────────────────────────────────────────── */
+  const sorted = useMemo(() => {
+    if (!sortColumn) return filtered;
+    const copy = [...filtered];
+    const dir = sortDirection === "asc" ? 1 : -1;
+    copy.sort((a, b) => {
+      if (sortColumn === "inward_id") {
+        return (Number(a.inward_id) - Number(b.inward_id)) * dir;
+      }
+      if (sortColumn === "created_at") {
+        return (
+          (new Date(a.created_at || 0).getTime() -
+            new Date(b.created_at || 0).getTime()) *
+          dir
+        );
+      }
+      return 0;
+    });
+    return copy;
+  }, [filtered, sortColumn, sortDirection]);
 
-  const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
+  const pageItems = useMemo(() => {
+    const start = (page - 1) * rowsPerPage;
+    return sorted.slice(start, start + rowsPerPage);
+  }, [sorted, page, rowsPerPage]);
 
   /* ── Selection helpers ──────────────────────────────────────────────────── */
   const allPageSelected =
@@ -711,8 +739,169 @@ export default function ConsignmentsInventory() {
   /* ── Pill labels with live counts ───────────────────────────────────────── */
   const pillsWithCounts = PILLS.map((p) => ({
     ...p,
-    label: `${p.label}${counts[p.id] !== "—" ? " " + counts[p.id] : ""}`,
+    count: counts[p.id] !== "—" ? counts[p.id] : undefined,
   }));
+
+  const inwardDropdowns = [
+    {
+      label: "Supplier",
+      options: [
+        { value: "kayya", label: "Kayya Textiles" },
+        { value: "nova", label: "Nova Apparel Co." },
+        { value: "silverline", label: "Silverline Footwear" },
+        { value: "urban", label: "Urban Mills Pvt Ltd" },
+        { value: "radiant", label: "Radiant Denim Works" },
+      ],
+    },
+    {
+      label: "Warehouse",
+      options: [
+        { value: "wh1", label: "Bhiwandi WH-1" },
+        { value: "wh2", label: "Gurugram WH-2" },
+        { value: "wh3", label: "Bengaluru WH-3" },
+      ],
+    },
+  ];
+
+  const inwardColumns = [
+    {
+      key: "inward_id",
+      header: "INWARD ID",
+      sortable: true,
+      render: (id, row) => (
+        <button
+          className={styles.inwardIdBtn}
+          onClick={() => setDetailRow(row)}
+          title={`View details for Inward #${id}`}
+        >
+          #{id}
+        </button>
+      ),
+    },
+    {
+      key: "inward_status",
+      header: "STATUS",
+      render: (status, row) => {
+        const id = row.inward_id;
+        const { label: statusLabel } = resolveStatus(status);
+        let hasDraft = Boolean(row._hasDraft);
+        if (!hasDraft) {
+          try {
+            const storage = JSON.parse(window.localStorage.getItem("inwardEntry") || "{}");
+            hasDraft = Boolean(storage[id]);
+          } catch {
+            /* ignore */
+          }
+        }
+        return (
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <StatusBadge status={statusLabel} size="sm" />
+            {hasDraft && <StatusBadge status="Saved draft" variant="neutral" size="sm" />}
+          </div>
+        );
+      },
+    },
+    {
+      key: "supplier",
+      header: "SUPPLIER",
+      render: (_, row) => (
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <SupplierAvatar name={row.supplier ?? "?"} />
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>
+              {row.supplier ?? "Unknown supplier"}
+            </span>
+            {row.supplier_location && (
+              <span style={{ fontSize: 11, color: "#9ca3af" }}>
+                {row.supplier_location}
+              </span>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "sku_count",
+      header: "SKUS",
+      align: "right",
+      render: (_, row) => row.sku_count ?? row.skus ?? 0,
+    },
+    {
+      key: "total_quantity",
+      header: "QUANTITY",
+      align: "right",
+      render: (_, row) => (row.total_quantity ?? row.quantity ?? 0).toLocaleString("en-IN"),
+    },
+    {
+      key: "warehouse",
+      header: "WAREHOUSE",
+      render: (_, row) => (
+        <div className={styles.warehouseCell}>
+          <span className={styles.warehouseDot} />
+          {row.warehouse ?? "—"}
+        </div>
+      ),
+    },
+    {
+      key: "created_at",
+      header: "CREATED",
+      sortable: true,
+      render: (createdAt) => (
+        <span style={{ fontSize: 12, color: "#6b7280" }}>
+          {fmtDate(createdAt)}
+        </span>
+      ),
+    },
+    {
+      key: "updated_by",
+      header: "LAST UPDATED BY",
+      render: (updatedBy) =>
+        updatedBy ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <SupplierAvatar name={updatedBy} size={22} />
+            <span style={{ fontSize: 13, color: "#374151" }}>
+              {updatedBy}
+            </span>
+          </div>
+        ) : (
+          <span style={{ color: "#9ca3af" }}>—</span>
+        ),
+    },
+    {
+      key: "actions",
+      header: "ACTIONS",
+      align: "center",
+      render: (_, row) => {
+        const id = row.inward_id;
+        return (
+          <div className={styles.tdActions} style={{ justifyContent: "center" }}>
+            <button
+              className={styles.actionBtn}
+              title="View details"
+              aria-label={`View inward #${id}`}
+              onClick={() => setDetailRow(row)}
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <ellipse cx="7" cy="7" rx="5.5" ry="3.5" stroke="currentColor" strokeWidth="1.3"/>
+                <circle cx="7" cy="7" r="1.5" fill="currentColor"/>
+              </svg>
+            </button>
+            <button
+              className={styles.actionBtn}
+              title="More actions"
+              aria-label="More actions"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <circle cx="7" cy="3"  r="1" fill="currentColor"/>
+                <circle cx="7" cy="7"  r="1" fill="currentColor"/>
+                <circle cx="7" cy="11" r="1" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+        );
+      },
+    },
+  ];
 
   /* ═══════════════════════════════════════════════════════════════════════════
      Render
@@ -731,342 +920,106 @@ export default function ConsignmentsInventory() {
       {/* ════════════════════════════════════════════════════════════════════
           2. Filter Toolbar
          ════════════════════════════════════════════════════════════════════ */}
-      <div className={styles.toolbar}>
-
-        {/* Status quick-filter pills */}
-        <div className={styles.pillGroup} role="group" aria-label="Filter by status">
-          {pillsWithCounts.map(({ id, label }) => (
-            <button
-              key={id}
-              className={`${styles.pill} ${filter === id ? styles.pillActive : ""}`}
-              onClick={() => setFilter(id)}
+      <InventoryFilterBar
+        tabs={pillsWithCounts}
+        activeTab={filter}
+        onTabChange={setFilter}
+        dropdowns={inwardDropdowns}
+        searchValue={search}
+        searchPlaceholder="Search by file name"
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        rightSlot={
+          <>
+            <Button
+              variant="secondary"
+              size="md"
+              aria-label="Select date range"
+              leftIcon={
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <rect x="1" y="2.5" width="12" height="10.5" rx="1.5" stroke="currentColor" strokeWidth="1.4"/>
+                  <path d="M1 5.5h12" stroke="currentColor" strokeWidth="1.4"/>
+                  <path d="M4.5 1v3M9.5 1v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+                </svg>
+              }
             >
-              {label}
-            </button>
-          ))}
-        </div>
+              Last 30 days
+            </Button>
 
-        {/* Supplier + Warehouse dropdowns */}
-        <div className={styles.dropdownGroup}>
-          <select className={styles.toolbarSelect} aria-label="Filter by supplier">
-            <option value="">Supplier ▾</option>
-            <option value="kayya">Kayya Textiles</option>
-            <option value="nova">Nova Apparel Co.</option>
-            <option value="silverline">Silverline Footwear</option>
-            <option value="urban">Urban Mills Pvt Ltd</option>
-            <option value="radiant">Radiant Denim Works</option>
-          </select>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => setShowPopup(true)}
+              leftIcon={
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                </svg>
+              }
+            >
+              Create inward
+            </Button>
+          </>
+        }
+      />
 
-          <select className={styles.toolbarSelect} aria-label="Filter by warehouse">
-            <option value="">Warehouse ▾</option>
-            <option value="wh1">Bhiwandi WH-1</option>
-            <option value="wh2">Gurugram WH-2</option>
-            <option value="wh3">Bengaluru WH-3</option>
-          </select>
-
-          {/* Date range pseudo-button */}
-          <button className={styles.btnExport} aria-label="Select date range">
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <rect x="1" y="2.5" width="12" height="10.5" rx="1.5" stroke="currentColor" strokeWidth="1.4"/>
-              <path d="M1 5.5h12" stroke="currentColor" strokeWidth="1.4"/>
-              <path d="M4.5 1v3M9.5 1v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
-            </svg>
-            Last 30 days
-          </button>
-        </div>
-
-        {/* Search */}
-        <div className={styles.searchBox}>
-          <svg className={styles.searchIcon} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="8.5" cy="8.5" r="5.75" stroke="#9CA3AF" strokeWidth="1.5"/>
-            <path d="M13 13l3.5 3.5" stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round"/>
-          </svg>
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Search by file name"
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            aria-label="Search inward records"
+      {/* ════════════════════════════════════════════════════════════════════
+          3. Unified Data Table & Pagination
+         ════════════════════════════════════════════════════════════════════ */}
+      <DataTable
+        columns={inwardColumns}
+        data={pageItems}
+        rowKey="inward_id"
+        selectable
+        selectedRowKeys={selected}
+        allSelected={allPageSelected}
+        onSelectRow={(id) => toggleRow(id)}
+        onSelectAll={() => toggleAll()}
+        sortColumn={sortColumn}
+        sortDirection={sortDirection}
+        onSort={(colKey, nextDir) => {
+          setSortColumn(colKey);
+          setSortDirection(nextDir);
+        }}
+        selectionBanner={
+          selected.size > 0 ? (
+            <div className={styles.selectionBanner} role="status" aria-live="polite">
+              <span className={styles.selectionCount}>
+                {selected.size} record{selected.size !== 1 ? "s" : ""} selected
+              </span>
+              <div className={styles.selectionActions}>
+                <button className={styles.selActionBtn}>Mark completed</button>
+                <button className={styles.selActionBtn}>Assign warehouse</button>
+                <button className={styles.selActionBtn}>Export selected</button>
+                <button className={`${styles.selActionBtn} ${styles.selActionDanger}`}>Delete</button>
+              </div>
+            </div>
+          ) : null
+        }
+        emptyContent={
+          <EmptyState
+            size="compact"
+            title="No inward records found"
+            description="Try clearing your filters or search query."
           />
-        </div>
-
-        {/* Right-side action buttons */}
-        <div className={styles.actionGroup}>
-          <button className={styles.btnExport} title="Export inward records">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M7 1v8M4 7l3 3 3-3M2 11h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            Export
-          </button>
-
-          <button
-            className={styles.btnAdjust}
-            onClick={() => setShowPopup(true)}
-          >
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            </svg>
-            Create inward
-          </button>
-        </div>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          3. Selection Banner (visible only when ≥ 1 row is checked)
-         ════════════════════════════════════════════════════════════════════ */}
-      {selected.size > 0 && (
-        <div className={styles.selectionBanner} role="status" aria-live="polite">
-          <span className={styles.selectionCount}>
-            {selected.size} record{selected.size !== 1 ? "s" : ""} selected
-          </span>
-          <div className={styles.selectionActions}>
-            <button className={styles.selActionBtn}>Mark completed</button>
-            <button className={styles.selActionBtn}>Assign warehouse</button>
-            <button className={styles.selActionBtn}>Export selected</button>
-            <button className={`${styles.selActionBtn} ${styles.selActionDanger}`}>Delete</button>
-          </div>
-        </div>
-      )}
-
-      {/* ════════════════════════════════════════════════════════════════════
-          4. Data Table
-         ════════════════════════════════════════════════════════════════════ */}
-      <div className={styles.tableWrapper} role="region" aria-label="Inward records table">
-        <table className={styles.dataTable}>
-
-          {/* ── Column Headers ──────────────────────────────────────────── */}
-          <thead>
-            <tr className={styles.tableHead}>
-              <th className={styles.thCheck}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={allPageSelected}
-                  onChange={toggleAll}
-                  aria-label="Select all visible rows"
-                />
-              </th>
-              <th className={styles.thCell} style={{ minWidth: 110 }}>INWARD ID&nbsp;▼</th>
-              <th className={styles.thCell}>STATUS</th>
-              <th className={styles.thCell} style={{ minWidth: 180 }}>SUPPLIER</th>
-              <th className={styles.thNum}>SKUS</th>
-              <th className={styles.thNum}>QUANTITY</th>
-              <th className={styles.thCell}>WAREHOUSE</th>
-              <th className={styles.thCell} style={{ minWidth: 130 }}>CREATED&nbsp;▼</th>
-              <th className={styles.thCell} style={{ minWidth: 140 }}>LAST UPDATED BY</th>
-              <th className={styles.thActions}>ACTIONS</th>
-            </tr>
-          </thead>
-
-          {/* ── Table Body ──────────────────────────────────────────────── */}
-          <tbody>
-            {pageItems.length === 0 ? (
-              <tr>
-                <td colSpan={10} className={styles.emptyRow}>
-                  No inward records found.
-                </td>
-              </tr>
-            ) : (
-              pageItems.map((row) => {
-                const id        = row.inward_id;
-                const isChecked = selected.has(id);
-                const { label: statusLabel, cls: statusCls } = resolveStatus(row.inward_status);
-
-                /* Check for a saved local draft alongside this row */
-                let hasDraft = Boolean(row._hasDraft);
-                if (!hasDraft) {
-                  try {
-                    const storage = JSON.parse(window.localStorage.getItem("inwardEntry") || "{}");
-                    hasDraft = Boolean(storage[id]);
-                  } catch { /* ignore */ }
-                }
-
-                return (
-                  <tr
-                    key={id}
-                    className={`${styles.tableRow} ${isChecked ? styles.tableRowSelected : ""}`}
-                  >
-                    {/* ── Checkbox ── */}
-                    <td className={styles.tdCheck}>
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={isChecked}
-                        onChange={() => toggleRow(id)}
-                        aria-label={`Select inward #${id}`}
-                      />
-                    </td>
-
-                    {/* ── Inward ID – opens detail modal on click ── */}
-                    <td className={styles.tdCell}>
-                      <button
-                        className={styles.inwardIdBtn}
-                        onClick={() => setDetailRow(row)}
-                        title={`View details for Inward #${id}`}
-                      >
-                        #{id}
-                      </button>
-                    </td>
-
-                    {/* ── Status badge (+ optional "Saved draft" badge) ── */}
-                    <td className={styles.tdCell}>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                        <span className={`${styles.statusBadge} ${styles[statusCls]}`}>
-                          <span className={styles.statusDot} />
-                          {statusLabel}
-                        </span>
-                        {hasDraft && (
-                          <span className={`${styles.statusBadge} ${styles.badgeDraft}`}>
-                            <span className={styles.statusDot} />
-                            Saved draft
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    {/* ── Supplier – avatar + name + location ── */}
-                    <td className={styles.tdCell}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <SupplierAvatar name={row.supplier ?? "?"} />
-                        <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
-                          <span style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>
-                            {row.supplier ?? "Unknown supplier"}
-                          </span>
-                          {row.supplier_location && (
-                            <span style={{ fontSize: 11, color: "#9ca3af" }}>
-                              {row.supplier_location}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* ── SKUs count ── */}
-                    <td className={styles.tdNum}>{row.sku_count ?? row.skus ?? 0}</td>
-
-                    {/* ── Total quantity ── */}
-                    <td className={styles.tdNum}>
-                      {(row.total_quantity ?? row.quantity ?? 0).toLocaleString("en-IN")}
-                    </td>
-
-                    {/* ── Warehouse ── */}
-                    <td className={styles.tdCell}>
-                      <div className={styles.warehouseCell}>
-                        <span className={styles.warehouseDot} />
-                        {row.warehouse ?? "—"}
-                      </div>
-                    </td>
-
-                    {/* ── Created date ── */}
-                    <td className={styles.tdCell} style={{ fontSize: 12, color: "#6b7280" }}>
-                      {fmtDate(row.created_at)}
-                    </td>
-
-                    {/* ── Last updated by ── */}
-                    <td className={styles.tdCell}>
-                      {row.updated_by ? (
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <SupplierAvatar name={row.updated_by} size={22} />
-                          <span style={{ fontSize: 13, color: "#374151" }}>
-                            {row.updated_by}
-                          </span>
-                        </div>
-                      ) : (
-                        <span style={{ color: "#9ca3af" }}>—</span>
-                      )}
-                    </td>
-
-                    {/* ── Row actions: view (opens modal) + overflow menu ── */}
-                    <td className={styles.tdActions}>
-                      {/* Eye / view icon → opens the detail modal */}
-                      <button
-                        className={styles.actionBtn}
-                        title="View details"
-                        aria-label={`View inward #${id}`}
-                        onClick={() => setDetailRow(row)}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                          <ellipse cx="7" cy="7" rx="5.5" ry="3.5" stroke="currentColor" strokeWidth="1.3"/>
-                          <circle cx="7" cy="7" r="1.5" fill="currentColor"/>
-                        </svg>
-                      </button>
-
-                      {/* Three-dot overflow */}
-                      <button
-                        className={styles.actionBtn}
-                        title="More actions"
-                        aria-label="More actions"
-                      >
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                          <circle cx="7" cy="3"  r="1" fill="currentColor"/>
-                          <circle cx="7" cy="7"  r="1" fill="currentColor"/>
-                          <circle cx="7" cy="11" r="1" fill="currentColor"/>
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          5. Pagination
-         ════════════════════════════════════════════════════════════════════ */}
-      <div className={styles.pagination}>
-
-        <div className={styles.paginationLeft}>
-          <label htmlFor="inwardRowsPerPage" className={styles.paginationLabel}>
-            Rows per page
-          </label>
-          <select
-            id="inwardRowsPerPage"
-            className={styles.paginationSelect}
-            value={rowsPerPage}
-            onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); }}
-          >
-            {[10, 15, 20, 50].map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-          <span className={styles.paginationInfo}>
-            Showing {Math.min((page - 1) * rowsPerPage + 1, filtered.length)}–
-            {Math.min(page * rowsPerPage, filtered.length)} of {filtered.length}
-          </span>
-        </div>
-
-        <div className={styles.paginationRight}>
-          <button
-            className={styles.pageBtn}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            aria-label="Previous page"
-          >
-            ‹
-          </button>
-          {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              className={`${styles.pageBtn} ${page === n ? styles.pageBtnActive : ""}`}
-              onClick={() => setPage(n)}
-              aria-current={page === n ? "page" : undefined}
-            >
-              {n}
-            </button>
-          ))}
-          <button
-            className={styles.pageBtn}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            aria-label="Next page"
-          >
-            ›
-          </button>
-        </div>
-      </div>
+        }
+        footerContent={
+          sorted.length > 0 ? (
+            <Pagination
+              currentPage={page}
+              totalCount={sorted.length}
+              pageSize={rowsPerPage}
+              pageSizeOptions={[10, 15, 20, 50]}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => {
+                setRowsPerPage(n);
+                setPage(1);
+              }}
+            />
+          ) : null
+        }
+      />
 
       {/* ════════════════════════════════════════════════════════════════════
           6. Inward Detail Modal

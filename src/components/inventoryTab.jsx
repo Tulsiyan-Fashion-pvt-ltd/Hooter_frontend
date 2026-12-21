@@ -1,37 +1,43 @@
-import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import styles from "../css/pages/inventory.Inventory.module.css";
+import { FilterTabs } from "../shared/design-system";
+import GrnInventory from "./grnInventory";
 
 /* ─── Tab configuration ──────────────────────────────────────────────────── */
 const TABS = [
-  { id: "inventory", label: "Inventory", to: "/inventory/stock" },
-  { id: "inward", label: "Inward", to: "/inventory/inward" },
-  { id: "grn", label: "GRN", to: "/inventory/grn" },
+  { id: "inventory", label: "Inventory", to: "/inventory/stocks", aliases: ["/inventory/stock"] },
+  { id: "inward", label: "Inward", to: "/inventory/consignments", aliases: ["/inventory/inward"] },
+  { id: "grn", label: "GRN", to: "/inventory/grn", aliases: [] },
 ];
 
 /* ─── Component ──────────────────────────────────────────────────────────── */
-export default function InventoryTab() {
-  const [activeTab, setActiveTab] = useState(useLocation().pathname);
-  console.log(useLocation().pathname)
+export default function InventoryTab({ tab }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  const matchedTab = TABS.find(
+    (t) => pathname.startsWith(t.to) || t.aliases.some((a) => pathname.startsWith(a))
+  )?.id;
+  const activeTab = matchedTab || tab || "inventory";
+
+  const handleTabChange = (tabId) => {
+    const target = TABS.find((t) => t.id === tabId);
+    if (target) {
+      navigate(target.to);
+    }
+  };
 
   return (
     <div className={styles.pageRoot}>
       {/* ── Tab Strip ───────────────────────────────────────────────────── */}
-      <div className={styles.tabStrip}>
-        <nav className={styles.tabList} aria-label="Inventory sections">
-          {TABS.map(({ id, label, to }) => (
-            <NavLink
-              key={id}
-              to={to}
-              className={({isActive}) => isActive ? `${styles.tabItem} ${styles.tabItemActive}`: `${styles.tabItem}`}
-              activeClassName={styles.tabItemActive}
-              onClick={() => setActiveTab(id)}
-            >
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
+      <FilterTabs
+        variant="underline"
+        tabs={TABS.map(({ id, label }) => ({ id, label }))}
+        activeTab={activeTab}
+        onChange={handleTabChange}
+        className={styles.tabStrip}
+      />
+      {activeTab === "grn" && <GrnInventory />}
     </div>
   );
 }

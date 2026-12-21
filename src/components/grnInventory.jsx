@@ -26,6 +26,14 @@
 import { useState, useEffect, useMemo } from "react";
 import styles from "../css/pages/inventory.Inventory.module.css";
 import StatCardsRow from "./StatCardsRow";
+import InventoryFilterBar from "./InventoryFilterBar";
+import {
+  Button,
+  DataTable,
+  EmptyState,
+  Pagination,
+  StatusBadge,
+} from "../shared/design-system";
 
 /* ─── Base API URL ───────────────────────────────────────────────────────── */
 const BASE_URL = import.meta.env.VITE_BASEAPI;
@@ -754,6 +762,8 @@ export default function GrnInventory() {
 
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [sortColumn, setSortColumn] = useState(null);
+  const [sortDirection, setSortDirection] = useState("asc");
 
   /* ── Fetch aggregate counts ─────────────────────────────────────────────── */
   useEffect(() => {
@@ -822,13 +832,31 @@ export default function GrnInventory() {
     );
   }, [items, search]);
 
-  /* ── Pagination slice ───────────────────────────────────────────────────── */
+  /* ── Sorting & pagination slice ─────────────────────────────────────────── */
+  const sorted = useMemo(() => {
+    if (!sortColumn) return filtered;
+    const copy = [...filtered];
+    const dir = sortDirection === "asc" ? 1 : -1;
+    copy.sort((a, b) => {
+      if (sortColumn === "grn_id") {
+        return String(a.grn_id ?? "").localeCompare(String(b.grn_id ?? "")) * dir;
+      }
+      if (sortColumn === "received_at") {
+        return (
+          (new Date(a.received_at || 0).getTime() -
+            new Date(b.received_at || 0).getTime()) *
+          dir
+        );
+      }
+      return 0;
+    });
+    return copy;
+  }, [filtered, sortColumn, sortDirection]);
+
   const pageItems = useMemo(() => {
     const start = (page - 1) * rowsPerPage;
-    return filtered.slice(start, start + rowsPerPage);
-  }, [filtered, page, rowsPerPage]);
-
-  const totalPages = Math.ceil(filtered.length / rowsPerPage) || 1;
+    return sorted.slice(start, start + rowsPerPage);
+  }, [sorted, page, rowsPerPage]);
 
   /* ── Selection helpers ──────────────────────────────────────────────────── */
   const allPageSelected =
@@ -869,9 +897,176 @@ export default function GrnInventory() {
               : "—";
     return {
       ...p,
-      label: `${p.label}${count !== "—" ? " " + count : ""}`,
+      count: count !== "—" ? count : undefined,
     };
   });
+
+  const grnDropdowns = [
+    {
+      label: "Supplier",
+      options: [
+        { value: "kayya", label: "Kayya Textiles" },
+        { value: "nova", label: "Nova Apparel Co." },
+        { value: "silverline", label: "Silverline Footwear" },
+        { value: "urban", label: "Urban Mills Pvt Ltd" },
+        { value: "radiant", label: "Radiant Denim Works" },
+      ],
+    },
+    {
+      label: "Warehouse",
+      options: [
+        { value: "wh1", label: "Bhiwandi WH-1" },
+        { value: "wh2", label: "Gurugram WH-2" },
+        { value: "wh3", label: "Bengaluru WH-3" },
+      ],
+    },
+  ];
+
+  const grnColumns = [
+    {
+      key: "grn_id",
+      header: "GRN ID",
+      sortable: true,
+      render: (id, row) => (
+        <button
+          className={styles.inwardIdBtn}
+          onClick={() => setDetailRow(row)}
+          title={`View details for ${id}`}
+        >
+          {id}
+        </button>
+      ),
+    },
+    {
+      key: "grn_status",
+      header: "STATUS",
+      render: (status) => {
+        const { label: statusLabel } = resolveStatus(status);
+        return <StatusBadge status={statusLabel} size="sm" />;
+      },
+    },
+    {
+      key: "inward_ref",
+      header: "INWARD REF",
+      render: (ref) => (
+        <span style={{ fontSize: 13, fontWeight: 600, color: "#2563eb" }}>
+          #{ref}
+        </span>
+      ),
+    },
+    {
+      key: "supplier",
+      header: "SUPPLIER",
+      render: (_, row) => (
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <SupplierAvatar name={row.supplier ?? "?"} />
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>
+              {row.supplier ?? "Unknown supplier"}
+            </span>
+            {row.supplier_location && (
+              <span style={{ fontSize: 11, color: "#9ca3af" }}>
+                {row.supplier_location}
+              </span>
+            )}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "sku_count",
+      header: "SKUS",
+      align: "right",
+      render: (v) => v ?? 0,
+    },
+    {
+      key: "received_qty",
+      header: "RECEIVED",
+      align: "right",
+      render: (v) => (v ?? 0).toLocaleString("en-IN"),
+    },
+    {
+      key: "accepted_qty",
+      header: "ACCEPTED",
+      align: "right",
+      render: (v) => (v ?? 0).toLocaleString("en-IN"),
+    },
+    {
+      key: "rejected_qty",
+      header: "REJECTED",
+      align: "right",
+      render: (v) => (v ?? 0).toLocaleString("en-IN"),
+    },
+    {
+      key: "warehouse",
+      header: "WAREHOUSE",
+      render: (wh) => (
+        <div className={styles.warehouseCell}>
+          <span className={styles.warehouseDot} />
+          {wh ?? "—"}
+        </div>
+      ),
+    },
+    {
+      key: "received_at",
+      header: "DATE",
+      sortable: true,
+      render: (receivedAt) => (
+        <span style={{ fontSize: 12, color: "#6b7280" }}>
+          {fmtDate(receivedAt)}
+        </span>
+      ),
+    },
+    {
+      key: "received_by",
+      header: "RECEIVED BY",
+      render: (receivedBy) =>
+        receivedBy ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <SupplierAvatar name={receivedBy} size={22} />
+            <span style={{ fontSize: 13, color: "#374151" }}>
+              {receivedBy}
+            </span>
+          </div>
+        ) : (
+          <span style={{ color: "#9ca3af" }}>—</span>
+        ),
+    },
+    {
+      key: "actions",
+      header: "ACTIONS",
+      align: "center",
+      render: (_, row) => {
+        const id = row.grn_id;
+        return (
+          <div className={styles.tdActions} style={{ justifyContent: "center" }}>
+            <button
+              className={styles.actionBtn}
+              title="View GRN details"
+              aria-label={`View ${id}`}
+              onClick={() => setDetailRow(row)}
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <ellipse cx="7" cy="7" rx="5.5" ry="3.5" stroke="currentColor" strokeWidth="1.3" />
+                <circle cx="7" cy="7" r="1.5" fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              className={styles.actionBtn}
+              title="More actions"
+              aria-label="More actions"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <circle cx="7" cy="3" r="1" fill="currentColor" />
+                <circle cx="7" cy="7" r="1" fill="currentColor" />
+                <circle cx="7" cy="11" r="1" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        );
+      },
+    },
+  ];
 
   /* ═══════════════════════════════════════════════════════════════════════════
      Render
@@ -893,347 +1088,104 @@ export default function GrnInventory() {
       {/* ════════════════════════════════════════════════════════════════════
           2. Filter Toolbar
          ════════════════════════════════════════════════════════════════════ */}
-      <div className={styles.toolbar}>
-
-        {/* Status quick-filter pills */}
-        <div className={styles.pillGroup} role="group" aria-label="Filter by status">
-          {pillsWithCounts.map(({ id, label }) => (
-            <button
-              key={id}
-              className={`${styles.pill} ${filter === id ? styles.pillActive : ""}`}
-              onClick={() => setFilter(id)}
+      <InventoryFilterBar
+        tabs={pillsWithCounts}
+        activeTab={filter}
+        onTabChange={setFilter}
+        dropdowns={grnDropdowns}
+        searchValue={search}
+        searchPlaceholder="Search by GRN ID or supplier"
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        rightSlot={
+          <>
+            <Button
+              variant="secondary"
+              size="md"
+              aria-label="Select date range"
+              leftIcon={
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <rect x="1" y="2.5" width="12" height="10.5" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M1 5.5h12" stroke="currentColor" strokeWidth="1.4" />
+                  <path d="M4.5 1v3M9.5 1v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                </svg>
+              }
             >
-              {label}
-            </button>
-          ))}
-        </div>
+              Last 30 days
+            </Button>
 
-        {/* Supplier + Warehouse dropdowns + date button */}
-        <div className={styles.dropdownGroup}>
-          <select className={styles.toolbarSelect} aria-label="Filter by supplier">
-            <option value="">Supplier ▾</option>
-            <option value="kayya">Kayya Textiles</option>
-            <option value="nova">Nova Apparel Co.</option>
-            <option value="silverline">Silverline Footwear</option>
-            <option value="urban">Urban Mills Pvt Ltd</option>
-            <option value="radiant">Radiant Denim Works</option>
-          </select>
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              }
+            >
+              Create GRN
+            </Button>
+          </>
+        }
+      />
 
-          <select className={styles.toolbarSelect} aria-label="Filter by warehouse">
-            <option value="">Warehouse ▾</option>
-            <option value="wh1">Bhiwandi WH-1</option>
-            <option value="wh2">Gurugram WH-2</option>
-            <option value="wh3">Bengaluru WH-3</option>
-          </select>
-
-          {/* Date range pseudo-button */}
-          <button className={styles.btnExport} aria-label="Select date range">
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <rect x="1" y="2.5" width="12" height="10.5" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-              <path d="M1 5.5h12" stroke="currentColor" strokeWidth="1.4" />
-              <path d="M4.5 1v3M9.5 1v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
-            Last 30 days
-          </button>
-        </div>
-
-        {/* Search */}
-        <div className={styles.searchBox}>
-          <svg className={styles.searchIcon} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="8.5" cy="8.5" r="5.75" stroke="#9CA3AF" strokeWidth="1.5" />
-            <path d="M13 13l3.5 3.5" stroke="#9CA3AF" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <input
-            type="text"
-            className={styles.searchInput}
-            placeholder="Search by GRN ID or supplier"
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            aria-label="Search GRN records"
+      {/* ════════════════════════════════════════════════════════════════════
+          3. Unified Data Table & Pagination
+         ════════════════════════════════════════════════════════════════════ */}
+      <DataTable
+        columns={grnColumns}
+        data={pageItems}
+        rowKey="grn_id"
+        selectable
+        selectedRowKeys={selected}
+        allSelected={allPageSelected}
+        onSelectRow={(id) => toggleRow(id)}
+        onSelectAll={() => toggleAll()}
+        sortColumn={sortColumn}
+        sortDirection={sortDirection}
+        onSort={(colKey, nextDir) => {
+          setSortColumn(colKey);
+          setSortDirection(nextDir);
+        }}
+        selectionBanner={
+          selected.size > 0 ? (
+            <div className={styles.selectionBanner} role="status" aria-live="polite">
+              <span className={styles.selectionCount}>
+                {selected.size} GRN{selected.size !== 1 ? "s" : ""} selected
+              </span>
+              <div className={styles.selectionActions}>
+                <button className={styles.selActionBtn}>Mark approved</button>
+                <button className={styles.selActionBtn}>Export selected</button>
+                <button className={`${styles.selActionBtn} ${styles.selActionDanger}`}>Delete</button>
+              </div>
+            </div>
+          ) : null
+        }
+        emptyContent={
+          <EmptyState
+            size="compact"
+            title="No GRN records found"
+            description="Try clearing your filters or search query."
           />
-        </div>
-
-        {/* Right-side action buttons */}
-        <div className={styles.actionGroup}>
-          <button className={styles.btnExport} title="Export GRN records">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M7 1v8M4 7l3 3 3-3M2 11h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Export
-          </button>
-
-          <button className={styles.btnAdjust}>
-            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-            + Create GRN
-          </button>
-        </div>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          3. Selection Banner (visible only when ≥ 1 row is checked)
-         ════════════════════════════════════════════════════════════════════ */}
-      {selected.size > 0 && (
-        <div className={styles.selectionBanner} role="status" aria-live="polite">
-          <span className={styles.selectionCount}>
-            {selected.size} GRN{selected.size !== 1 ? "s" : ""} selected
-          </span>
-          <div className={styles.selectionActions}>
-            <button className={styles.selActionBtn}>Mark approved</button>
-            <button className={styles.selActionBtn}>Export selected</button>
-            <button className={`${styles.selActionBtn} ${styles.selActionDanger}`}>Delete</button>
-          </div>
-        </div>
-      )}
-
-      {/* ════════════════════════════════════════════════════════════════════
-          4. Data Table
-         ════════════════════════════════════════════════════════════════════ */}
-      <div className={styles.tableWrapper} role="region" aria-label="GRN records table">
-        <table className={styles.dataTable}>
-
-          {/* ── Column Headers ──────────────────────────────────────────── */}
-          <thead>
-            <tr className={styles.tableHead}>
-              <th className={styles.thCheck}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  checked={allPageSelected}
-                  onChange={toggleAll}
-                  aria-label="Select all visible rows"
-                />
-              </th>
-              <th className={styles.thCell} style={{ minWidth: 130 }}>GRN ID&nbsp;▼</th>
-              <th className={styles.thCell}>STATUS</th>
-              <th className={styles.thCell}>INWARD REF</th>
-              <th className={styles.thCell} style={{ minWidth: 180 }}>SUPPLIER</th>
-              <th className={styles.thNum}>SKUS</th>
-              <th className={styles.thNum}>RECEIVED</th>
-              <th className={styles.thNum}>ACCEPTED</th>
-              <th className={styles.thNum}>REJECTED</th>
-              <th className={styles.thCell}>WAREHOUSE</th>
-              <th className={styles.thCell} style={{ minWidth: 130 }}>DATE&nbsp;▼</th>
-              <th className={styles.thCell} style={{ minWidth: 120 }}>RECEIVED BY</th>
-              <th className={styles.thActions}>ACTIONS</th>
-            </tr>
-          </thead>
-
-          {/* ── Table Body ──────────────────────────────────────────────── */}
-          <tbody>
-            {pageItems.length === 0 ? (
-              <tr>
-                <td colSpan={13} className={styles.emptyRow}>
-                  No GRN records found.
-                </td>
-              </tr>
-            ) : (
-              pageItems.map((row) => {
-                const id = row.grn_id;
-                const isChecked = selected.has(id);
-                const { label: statusLabel, cls: statusCls } = resolveStatus(row.grn_status);
-
-                return (
-                  <tr
-                    key={id}
-                    className={`${styles.tableRow} ${isChecked ? styles.tableRowSelected : ""}`}
-                  >
-                    {/* ── Checkbox ── */}
-                    <td className={styles.tdCheck}>
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={isChecked}
-                        onChange={() => toggleRow(id)}
-                        aria-label={`Select ${id}`}
-                      />
-                    </td>
-
-                    {/* ── GRN ID – opens detail modal on click ── */}
-                    <td className={styles.tdCell}>
-                      <button
-                        className={styles.inwardIdBtn}
-                        onClick={() => setDetailRow(row)}
-                        title={`View details for ${id}`}
-                      >
-                        {id}
-                      </button>
-                    </td>
-
-                    {/* ── Status badge ── */}
-                    <td className={styles.tdCell}>
-                      <span className={`${styles.statusBadge} ${styles[statusCls]}`}>
-                        <span className={styles.statusDot} />
-                        {statusLabel}
-                      </span>
-                    </td>
-
-                    {/* ── Inward Ref ── */}
-                    <td className={styles.tdCell}>
-                      <span
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 600,
-                          color: "#2563eb",
-                        }}
-                      >
-                        #{row.inward_ref}
-                      </span>
-                    </td>
-
-                    {/* ── Supplier – avatar + name + location ── */}
-                    <td className={styles.tdCell}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <SupplierAvatar name={row.supplier ?? "?"} />
-                        <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.3 }}>
-                          <span style={{ fontSize: 13, fontWeight: 600, color: "#111827" }}>
-                            {row.supplier ?? "Unknown supplier"}
-                          </span>
-                          {row.supplier_location && (
-                            <span style={{ fontSize: 11, color: "#9ca3af" }}>
-                              {row.supplier_location}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* ── SKU count ── */}
-                    <td className={styles.tdNum}>{row.sku_count ?? 0}</td>
-
-                    {/* ── Received qty ── */}
-                    <td className={styles.tdNum}>
-                      {(row.received_qty ?? 0).toLocaleString("en-IN")}
-                    </td>
-
-                    {/* ── Accepted qty ── */}
-                    <td className={styles.tdNum}>
-                      {(row.accepted_qty ?? 0).toLocaleString("en-IN")}
-                    </td>
-
-                    {/* ── Rejected qty ── */}
-                    <td className={styles.tdNum}>
-                      {(row.rejected_qty ?? 0).toLocaleString("en-IN")}
-                    </td>
-
-                    {/* ── Warehouse ── */}
-                    <td className={styles.tdCell}>
-                      <div className={styles.warehouseCell}>
-                        <span className={styles.warehouseDot} />
-                        {row.warehouse ?? "—"}
-                      </div>
-                    </td>
-
-                    {/* ── Received date ── */}
-                    <td className={styles.tdCell} style={{ fontSize: 12, color: "#6b7280" }}>
-                      {fmtDate(row.received_at)}
-                    </td>
-
-                    {/* ── Received by ── */}
-                    <td className={styles.tdCell}>
-                      {row.received_by ? (
-                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <SupplierAvatar name={row.received_by} size={22} />
-                          <span style={{ fontSize: 13, color: "#374151" }}>
-                            {row.received_by}
-                          </span>
-                        </div>
-                      ) : (
-                        <span style={{ color: "#9ca3af" }}>—</span>
-                      )}
-                    </td>
-
-                    {/* ── Row actions: eye opens modal + overflow ── */}
-                    <td className={styles.tdActions}>
-                      {/* Eye / view icon → opens the detail modal */}
-                      <button
-                        className={styles.actionBtn}
-                        title="View GRN details"
-                        aria-label={`View ${id}`}
-                        onClick={() => setDetailRow(row)}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                          <ellipse cx="7" cy="7" rx="5.5" ry="3.5" stroke="currentColor" strokeWidth="1.3" />
-                          <circle cx="7" cy="7" r="1.5" fill="currentColor" />
-                        </svg>
-                      </button>
-
-                      {/* Three-dot overflow */}
-                      <button
-                        className={styles.actionBtn}
-                        title="More actions"
-                        aria-label="More actions"
-                      >
-                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                          <circle cx="7" cy="3" r="1" fill="currentColor" />
-                          <circle cx="7" cy="7" r="1" fill="currentColor" />
-                          <circle cx="7" cy="11" r="1" fill="currentColor" />
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* ════════════════════════════════════════════════════════════════════
-          5. Pagination
-         ════════════════════════════════════════════════════════════════════ */}
-      <div className={styles.pagination}>
-
-        <div className={styles.paginationLeft}>
-          <label htmlFor="grnRowsPerPage" className={styles.paginationLabel}>
-            Rows per page
-          </label>
-          <select
-            id="grnRowsPerPage"
-            className={styles.paginationSelect}
-            value={rowsPerPage}
-            onChange={(e) => { setRowsPerPage(Number(e.target.value)); setPage(1); }}
-          >
-            {[10, 15, 20, 50].map((n) => (
-              <option key={n} value={n}>{n}</option>
-            ))}
-          </select>
-          <span className={styles.paginationInfo}>
-            Showing {Math.min((page - 1) * rowsPerPage + 1, filtered.length)}–
-            {Math.min(page * rowsPerPage, filtered.length)} of {filtered.length}
-          </span>
-        </div>
-
-        <div className={styles.paginationRight}>
-          <button
-            className={styles.pageBtn}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            aria-label="Previous page"
-          >
-            ‹
-          </button>
-          {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              className={`${styles.pageBtn} ${page === n ? styles.pageBtnActive : ""}`}
-              onClick={() => setPage(n)}
-              aria-current={page === n ? "page" : undefined}
-            >
-              {n}
-            </button>
-          ))}
-          <button
-            className={styles.pageBtn}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            aria-label="Next page"
-          >
-            ›
-          </button>
-        </div>
-      </div>
+        }
+        footerContent={
+          sorted.length > 0 ? (
+            <Pagination
+              currentPage={page}
+              totalCount={sorted.length}
+              pageSize={rowsPerPage}
+              pageSizeOptions={[10, 15, 20, 50]}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => {
+                setRowsPerPage(n);
+                setPage(1);
+              }}
+            />
+          ) : null
+        }
+      />
 
       {/* ════════════════════════════════════════════════════════════════════
           6. GRN Detail Modal

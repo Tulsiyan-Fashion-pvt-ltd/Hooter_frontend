@@ -104,93 +104,14 @@
   color: #DC2626;
 }
 
-/* ─── Controls Bar (Filter Pills + Search in one line) ────── */
+/* ─── Controls Bar ───────────────────────────────────────── */
 .controlsBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  width: 100%;
+  margin-bottom: 0;
 }
 
-.filterPillsRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.filterPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 16px;
-  border-radius: 9999px;
-  border: 1px solid #E5E7EB;
-  background: #ffffff;
-  font-size: 13px;
-  font-weight: 500;
-  color: #374151;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  white-space: nowrap;
-}
-
-.filterPill:hover {
-  background: #F3F4F6;
-  border-color: #D1D5DB;
-}
-
-.filterPillActive {
-  background: #1D4ED8 !important;
-  border-color: #1D4ED8 !important;
-  color: #ffffff !important;
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25);
-}
-
-/* ─── Search Bar ─────────────────────────────────────────── */
-.searchBox {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  padding: 0 14px;
-  background: #ffffff;
-  border: 1px solid #E5E7EB;
-  border-radius: 8px;
-  width: 320px;
+.ordersSearch {
+  width: 300px;
   max-width: 100%;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.searchBox:focus-within {
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.searchIcon {
-  width: 16px;
-  height: 16px;
-  color: #9CA3AF;
-  flex-shrink: 0;
-}
-
-.searchInput {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 13px;
-  color: #111827;
-  font-family: inherit;
-}
-
-.searchInput::placeholder {
-  color: #9CA3AF;
 }
 
 /* ─── Split Layout (Table on left, Details on right) ─────── */
@@ -202,55 +123,32 @@
   position: relative;
 }
 
-/* ─── Table Card Container ───────────────────────────────── */
-.tableCard {
+.ordersDataTable {
   flex: 1;
   min-width: 0;
-  background: #ffffff;
-  border: 1px solid #E5E7EB;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
-.tableWrapper {
-  width: 100%;
-  overflow-x: auto;
+.selectionBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: #eff6ff;
+  border-bottom: 1px solid #dbeafe;
+  flex-wrap: wrap;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.tableHeadRow {
-  background: #FAFAFA;
-  border-bottom: 1px solid #E5E7EB;
-}
-
-.th {
-  padding: 12px 16px;
-  font-size: 11px;
+.selectionCount {
+  font-size: 13px;
   font-weight: 600;
-  color: #6B7280;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
+  color: #1e40af;
 }
 
-.tableRow {
-  border-bottom: 1px solid #F1F5F9;
-  cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-
-.tableRow:last-child {
-  border-bottom: none;
-}
-
-.tableRow:hover {
-  background-color: #F8FAFC;
+.selectionActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .tableRowSelected {
@@ -259,13 +157,6 @@
 
 .tableRowSelected:hover {
   background-color: #E0EDFF !important;
-}
-
-.td {
-  padding: 13px 16px;
-  font-size: 13px;
-  color: #374151;
-  vertical-align: middle;
 }
 
 /* Order ID */
@@ -773,7 +664,7 @@
   .kpiGrid {
     grid-template-columns: 1fr;
   }
-  .searchBox {
+  .ordersSearch {
     width: 100%;
   }
 }

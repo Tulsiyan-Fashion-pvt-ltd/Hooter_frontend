@@ -56,6 +56,10 @@ const Sidebar = () => {
         {
           label: "Consignments",
           path: "/inventory/consignments"
+        },
+        {
+          label: "GRN",
+          path: "/inventory/grn"
         }
       ]
     },
