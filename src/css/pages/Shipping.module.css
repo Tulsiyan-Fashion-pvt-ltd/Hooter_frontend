@@ -1,0 +1,489 @@
+.pageRoot {
+  min-height: 100%;
+  background-color: transparent;
+  font-family: var(--font-family-sans);
+  color: var(--text-primary);
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Header matching Orders */
+.headerSection {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.pageSubtitle {
+  font-size: 13.5px;
+  color: #6B7280;
+  margin: 0;
+  font-weight: 400;
+}
+
+.headerMeta {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Quick Pills Row */
+.pillsRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  flex-wrap: wrap;
+}
+
+.pillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 34px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  border: 1px solid var(--border-default);
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+}
+
+.pillBtn:hover {
+  border-color: var(--border-strong);
+}
+
+.pillBtn.pillPrimaryActive {
+  background-color: var(--color-primary-600);
+  color: var(--text-inverse);
+  border-color: var(--color-primary-600);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25);
+}
+
+.pillPrimary {
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+
+.pillWarning {
+  background-color: var(--color-warning-100);
+  color: var(--color-warning-text);
+  border-color: var(--color-warning-200);
+}
+
+.pillNeutral {
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+}
+
+.pillCount {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* KPI Summary Cards matching Orders */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpiLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  margin: 0;
+}
+
+.kpiValue {
+  font-size: 26px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.kpiSub {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.subMuted {
+  color: #6B7280;
+}
+
+.subOrange {
+  color: #D97706;
+}
+
+.subGreen {
+  color: #16A34A;
+}
+
+.subRed {
+  color: #DC2626;
+}
+
+/* Status Tabs Strip */
+.tabsStrip {
+  margin-top: var(--space-1);
+}
+
+.toolbar {
+  margin-bottom: 0;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.shippingSearch {
+  width: 260px;
+  max-width: 100%;
+}
+
+.filterBtn {
+  height: 36px;
+  padding: 0 var(--space-3);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition-normal);
+  white-space: nowrap;
+}
+
+.filterBtn:hover {
+  border-color: var(--border-input);
+  background-color: var(--surface-hover);
+}
+
+.caret {
+  font-size: 10px;
+  color: var(--text-light);
+  margin-left: 2px;
+}
+
+.channelDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-warning-500);
+}
+
+.courierDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--color-warning-700);
+}
+
+.paymentIcon {
+  font-size: 11px;
+}
+
+.badgeDark {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  padding: 1px 6px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.viewToggleGroup {
+  display: flex;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  height: 36px;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+.viewBtn {
+  background: none;
+  border: none;
+  padding: 5px 7px;
+  border-radius: var(--radius-xs);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewBtnActive {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+.selectionBar {
+  background-color: var(--color-primary-50);
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-primary-100);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.selectionText {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary-800);
+}
+
+.selectionActions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.tdOrder {
+  min-width: 150px;
+}
+
+.orderId {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+  display: block;
+}
+
+.channelRef {
+  color: var(--text-light);
+  font-size: 11px;
+  display: block;
+  margin-top: 1px;
+}
+
+.tdCustomer {
+  min-width: 170px;
+}
+
+.customerCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.customerAvatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--text-inverse);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.customerInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.customerName {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.customerLoc {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tdChannel {
+  min-width: 150px;
+}
+
+.channelCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.channelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.statusDotSmall {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.channelName {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.courierName {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tdAwb {
+  min-width: 120px;
+}
+
+.awbCode {
+  font-family: var(--font-family-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.tdPayment {
+  min-width: 130px;
+}
+
+.paymentCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.paymentTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.paymentType {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.paymentAmt {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.paymentSub {
+  color: var(--text-light);
+  font-size: var(--font-size-2xs);
+}
+
+.tdStatus {
+  min-width: 130px;
+}
+
+.tdLocation {
+  min-width: 220px;
+}
+
+.locationCell {
+  display: flex;
+  flex-direction: column;
+}
+
+.locationHub {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.locationScan {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tdSla {
+  min-width: 100px;
+}
+
+.slaBadge {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.tdCodRecon {
+  min-width: 140px;
+}
+
+.reconText {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1280px) {
+  .kpiGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
+  .shippingSearch {
+    width: 100%;
+  }
+}
