@@ -231,6 +231,7 @@ const MOCK_SKU_LINES = {
  */
 const STATUS_CONFIG = {
   completed: { label: "Completed",   cls: "badgeInStock"   },
+  created:   { label: "Created",     cls: "badgeOverstock" },
   pending:   { label: "Pending",     cls: "badgeLowStock"  },
   partial:   { label: "Partial",     cls: "badgeOverstock" },
   draft:     { label: "Saved draft", cls: "badgeDraft"     },
@@ -591,6 +592,7 @@ export default function ConsignmentsInventory() {
 
   /** Bumped after creating a new inward to trigger re-fetch. */
   const [refreshToken, setRefreshToken] = useState(0);
+  const [localRecords, setLocalRecords] = useState([]);
 
   const [page,         setPage]         = useState(1);
   const [rowsPerPage,  setRowsPerPage]  = useState(10);
@@ -675,16 +677,20 @@ export default function ConsignmentsInventory() {
     fetchRows();
   }, [filter, refreshToken]);
 
-  /* ── Client-side search ─────────────────────────────────────────────────── */
+  /* ── Client-side merge & search ─────────────────────────────────────────── */
   const filtered = useMemo(() => {
+    const matchingLocal = localRecords.filter(
+      (r) => filter === "total" || r.inward_status === filter
+    );
+    const merged = [...matchingLocal, ...items];
     const q = search.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
+    if (!q) return merged;
+    return merged.filter(
       (row) =>
         String(row.inward_id).toLowerCase().includes(q) ||
         (row.supplier ?? "").toLowerCase().includes(q)
     );
-  }, [items, search]);
+  }, [localRecords, items, filter, search]);
 
   /* ── Sorting & pagination slice ─────────────────────────────────────────── */
   const sorted = useMemo(() => {
@@ -795,7 +801,11 @@ export default function ConsignmentsInventory() {
         }
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <StatusBadge status={statusLabel} size="sm" />
+            <StatusBadge
+              status={statusLabel}
+              variant={statusLabel === "Created" ? "info" : undefined}
+              size="sm"
+            />
             {hasDraft && <StatusBadge status="Saved draft" variant="neutral" size="sm" />}
           </div>
         );
@@ -958,7 +968,7 @@ export default function ConsignmentsInventory() {
                 </svg>
               }
             >
-              Create inward
+              Create consignment
             </Button>
           </>
         }
@@ -1037,9 +1047,22 @@ export default function ConsignmentsInventory() {
       {showPopup && (
         <CreateInwardPopup
           close={() => setShowPopup(false)}
-          complete={() => {
+          complete={(createdRecord) => {
             setShowPopup(false);
-            setRefreshToken((t) => t + 1);
+            if (!createdRecord) return;
+            if (createdRecord.isRemote) {
+              setRefreshToken((t) => t + 1);
+            } else {
+              setLocalRecords((prev) => [createdRecord, ...prev]);
+              setCounts((prev) => ({
+                ...prev,
+                total: typeof prev.total === "number" ? prev.total + 1 : prev.total,
+                draft:
+                  createdRecord.inward_status === "draft" && typeof prev.draft === "number"
+                    ? prev.draft + 1
+                    : prev.draft,
+              }));
+            }
           }}
         />
       )}
