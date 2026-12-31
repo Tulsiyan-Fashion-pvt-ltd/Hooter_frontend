@@ -1,0 +1,152 @@
+.root {
+  margin: 0rem auto;
+}
+
+.heading {
+  font-family: 'inter-semi-bold';
+}
+
+.loginPage {
+  display: flex;
+  height: 100svh;
+}
+
+.subtitle {
+  font-family: 'nunito-sans';
+  font-size: 2rem;
+  color: #000000cc;
+}
+
+.loginWrapper {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: end;
+  min-width: 300px;
+
+  max-width: 100vw;
+  width: 50rem;
+  box-sizing: border-box;
+  margin: auto;
+}
+
+.loginWrapperItem {
+  width: 45%;
+  height: 100%;
+  margin: 0rem auto;
+}
+
+.loginContent {
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: start;
+  padding: 0rem;
+  height: fit-content;
+}
+
+.form {
+  display: flex;
+  flex-flow: column nowrap;
+  width: 100%;
+  justify-content: center;
+  align-content: center;
+  gap: 0.5em;
+  margin: 2rem auto;
+}
+
+.submitBtn {
+  width: 6rem;
+  height: 4rem;
+  border-radius: 20px;
+  background-image: url('../../assets/icons/arrow.svg');
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  background-color: var(--second-color);
+  border: none;
+}
+
+.formFooter {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footerLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.forgot {
+  font-size: 0.9em;
+  color: #000000;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.forgot:hover {
+  text-decoration: underline;
+  opacity: 0.7;
+}
+
+.createAccount {
+  font-size: 0.9em;
+  color: #000000;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.createAccount:hover {
+  text-decoration: underline;
+  opacity: 0.7;
+}
+
+.blueStyleContainer {
+  background-color: var(--second-color);
+  width: 100%;
+  height: 100%;
+  border-radius: 30px;
+}
+
+.errorMsg{
+  font-size: 14px;
+  color: red;
+}
+.passwordWrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput {
+  width: 100%;
+  padding-right: 42px !important;
+}
+
+.eyeBtn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  transition: color 0.15s ease;
+  z-index: 2;
+}
+
+.eyeBtn:hover {
+  color: #0f172a;
+}

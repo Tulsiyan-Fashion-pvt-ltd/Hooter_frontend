@@ -1,0 +1,190 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-family-sans);
+  color: var(--text-primary);
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.summaryCard {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3-5);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-normal);
+  min-width: 0;
+}
+
+.summaryCard:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.summaryIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-inverse);
+  flex-shrink: 0;
+}
+
+.iconMarketplaces {
+  background-color: var(--color-primary-700);
+}
+
+.iconPayments {
+  background-color: var(--color-success-solid);
+}
+
+.iconShipping {
+  background-color: var(--color-warning-700);
+}
+
+.summaryText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.summaryCount {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.summaryLabel {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.integrationsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 18px var(--space-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-normal);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-5);
+}
+
+.cardIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logoBox {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-page);
+  border: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-base);
+  flex-shrink: 0;
+}
+
+.cardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.cardSubtitle {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.cardDivider {
+  height: 1px;
+  background-color: var(--border-subtle);
+  margin: 0 calc(-1 * var(--space-5)) var(--space-3-5) calc(-1 * var(--space-5));
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.activityText {
+  font-size: var(--font-size-xs);
+  color: var(--text-light);
+  margin: 0;
+}
+
+.btnManage {
+  border-color: var(--border-default);
+  background-color: var(--surface-card);
+  color: var(--text-secondary);
+}
+
+.btnConnect {
+  background-color: var(--color-primary-700);
+  border-color: var(--color-primary-700);
+}
+
+@media (max-width: 1024px) {
+  .summaryGrid,
+  .integrationsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .summaryGrid,
+  .integrationsGrid {
+    grid-template-columns: 1fr;
+  }
+}
