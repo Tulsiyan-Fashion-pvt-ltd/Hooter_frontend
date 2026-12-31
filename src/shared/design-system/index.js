@@ -12,4 +12,5 @@ export { default as FilterToolbar } from './components/FilterToolbar';
 export { default as Pagination } from './components/Pagination';
 export { default as SearchInput } from './components/SearchInput';
 export { default as StatusBadge } from './components/StatusBadge';
+export { default as Toast } from './components/Toast';
 export { getStatusVariant } from './statusUtils';
