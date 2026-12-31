@@ -1,41 +1,45 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 
 /**
  * useToast — Reusable toast notification hook.
  *
- * Returns:
- *   - toast     : { message, type, visible } — pass directly to <Toast />
- *   - showToast : (message, type) => void    — call to trigger a toast
+ * Returns `[toast, showToast, hideToast]` so legacy `[toast, showToast]`
+ * destructuring keeps working while supporting manual dismissal.
  *
- * @param {number} [duration=4000] - Auto-dismiss delay in ms.
- *
- * @example
- *   const { toast, showToast } = useToast();
- *   showToast("Saved!", "green");
- *   // in JSX: <Toast toast={toast} />
+ * @param {number} [duration=5000] - Auto-dismiss delay in ms.
  */
 export default function useToast(duration = 5000) {
-  const [toast, setToast] = useState({ message: '', type: '', visible: false });
-
-  /* Holds the auto-dismiss setTimeout ID so we can cancel a pending dismiss
-     whenever a newer toast fires before the previous one fades out.           */
+  const [toast, setToast] = useState({ message: '', type: 'info', visible: false });
   const timerRef = useRef(null);
 
-  /**
-   * Triggers the toast popup.
-   *
-   * @param {string}                    message - Text to display.
-   * @param {'green'|'yellow'|'red'}    type    - Visual colour variant.
-   */
-  const showToast = (message, type) => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
-    setToast({ message, type, visible: true });
+  const hideToast = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setToast((prev) => ({ ...prev, visible: false }));
+  }, []);
 
-    timerRef.current = setTimeout(() => {
-      setToast((prev) => ({ ...prev, visible: false }));
-    }, duration);
-  };
+  const showToast = useCallback(
+    (message, type = 'info') => {
+      if (timerRef.current) clearTimeout(timerRef.current);
 
-  return [toast, showToast];
+      const safeType = typeof type === 'string' && type ? type : 'info';
+      setToast({ message: String(message || ''), type: safeType, visible: true });
+
+      timerRef.current = setTimeout(() => {
+        setToast((prev) => ({ ...prev, visible: false }));
+        timerRef.current = null;
+      }, duration);
+    },
+    [duration]
+  );
+
+  return [toast, showToast, hideToast];
 }
