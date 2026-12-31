@@ -1,0 +1,515 @@
+.returnsContainer {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: transparent;
+  box-sizing: border-box;
+  font-family: var(--font-family-sans);
+  color: var(--text-primary);
+}
+
+/* Header matching Orders, Payments & Shipping */
+.headerSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.pageSubtitle {
+  font-size: 13.5px;
+  color: #6B7280;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* KPI Summary Cards Grid matching Orders */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpiLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6B7280;
+  margin: 0;
+}
+
+.kpiValue {
+  font-size: 26px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.kpiSub {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.subMuted {
+  color: #6B7280;
+}
+
+.subOrange {
+  color: #D97706;
+}
+
+.subGreen {
+  color: #16A34A;
+}
+
+.subRed {
+  color: #DC2626;
+}
+
+/* Controls Bar */
+.controlsBar {
+  margin-bottom: 0;
+}
+
+.returnsSearch {
+  width: 300px;
+  max-width: 100%;
+}
+
+/* Split Layout (Table on left, Drawer on right) */
+.mainSplit {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  width: 100%;
+  position: relative;
+}
+
+.returnsDataTable {
+  flex: 1;
+  min-width: 0;
+}
+
+.selectionBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: var(--color-primary-50);
+  border-bottom: 1px solid var(--color-primary-100);
+  flex-wrap: wrap;
+}
+
+.selectionCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary-800);
+}
+
+.selectionActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tableRowSelected {
+  background-color: var(--surface-selected) !important;
+}
+
+.tableRowSelected:hover {
+  background-color: var(--color-primary-100) !important;
+}
+
+.returnIdWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.returnId {
+  font-weight: 600;
+  color: var(--color-primary-700);
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.orderRef {
+  font-size: 11.5px;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.customerWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+.customerName {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.channelWrapper {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #374151;
+}
+
+.channelDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.reasonCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 240px;
+}
+
+.itemsText {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reasonSub {
+  font-size: 11.5px;
+  color: #6B7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.amountText {
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+
+/* Detail Drawer matching Orders */
+.drawer {
+  width: 360px;
+  min-width: 360px;
+  max-width: 380px;
+  background: #ffffff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 22px 20px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.drawerHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.drawerHeaderLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.drawerOrderId {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.drawerSubtitle {
+  font-size: 13px;
+  color: #6B7280;
+  margin: 0;
+}
+
+.closeButton {
+  background: none;
+  border: none;
+  color: #9CA3AF;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  line-height: 1;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.closeButton:hover {
+  color: #111827;
+  background-color: #F3F4F6;
+}
+
+.drawerSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid #F1F5F9;
+  padding-top: 16px;
+}
+
+.sectionTitle {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9CA3AF;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.infoLabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #9CA3AF;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.infoValue {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  padding-left: 2px;
+}
+
+.timelineStep {
+  display: flex;
+  gap: 12px;
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.timelineStep:last-child {
+  padding-bottom: 0;
+}
+
+.timelineLine {
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: -4px;
+  width: 2px;
+  background-color: #E5E7EB;
+}
+
+.timelineLineActive {
+  background-color: #2563EB;
+}
+
+.timelineDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+  background-color: #ffffff;
+  border: 2px solid #CBD5E1;
+  z-index: 1;
+}
+
+.timelineDotActive {
+  background-color: #2563EB;
+  border-color: #2563EB;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.timelineContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.timelineStepTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+.timelineStepSub {
+  font-size: 11.5px;
+  color: #9CA3AF;
+  margin: 0;
+}
+
+.itemsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.itemSwatch {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.itemInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.itemSku {
+  font-size: 12px;
+  color: #6B7280;
+  margin: 0;
+}
+
+.itemPrice {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.addressCard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: #4B5563;
+  line-height: 1.4;
+}
+
+.addressName {
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 1px;
+}
+
+@media (max-width: 1200px) {
+  .kpiGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mainSplit {
+    flex-direction: column;
+  }
+  .drawer {
+    width: 100%;
+    max-width: 100%;
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
+  .returnsSearch {
+    width: 100%;
+  }
+}

@@ -16,6 +16,7 @@ const Signup = lazy(() => import("./pages/signup"));
 const SelectBrand = lazy(() => import("./pages/select-brand"));
 const Catalog = lazy(() => import("./pages/catalog"));
 const Orders = lazy(() => import("./pages/orders"));
+const Returns = lazy(() => import("./pages/returns"));
 const AddCatalog = lazy(() => import("./pages/add-catalog"));
 const AddBulkCatalog = lazy(() => import("./pages/add-bulk-catalog"));
 const Inventory = lazy(() => import("./components/inventoryTab"));
@@ -78,6 +79,8 @@ function App() {
               <Route path="/orders/all-orders" element={<Orders />} />
               <Route path="/all-orders" element={<Orders />} />
               <Route path="/orders/processing" element={<Orders />} />
+              <Route path="/orders/returns" element={<Returns />} />
+              <Route path="/returns" element={<Returns />} />
               <Route path="/shipping" element={<Shipping />} />
               <Route path="/shipping/all-shipments" element={<Shipping />} />
               <Route path="/payments" element={<Payments />} />

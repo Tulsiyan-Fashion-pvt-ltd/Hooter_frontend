@@ -77,7 +77,7 @@ const Sidebar = () => {
         },
         {
           label: "Returns",
-          path: "/orders/processing"
+          path: "/orders/returns"
         }
       ]
     },

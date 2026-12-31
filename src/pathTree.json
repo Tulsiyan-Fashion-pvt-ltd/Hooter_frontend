@@ -58,7 +58,13 @@
         {
             "path": "/orders",
             "name": "Orders",
-            "children": []
+            "children": [
+                {
+                    "path": "/returns",
+                    "name": "Returns",
+                    "children": []
+                }
+            ]
         },
         {
             "path": "/login",
